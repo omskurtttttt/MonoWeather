@@ -4,8 +4,128 @@
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
+@source '../**/*.vue';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/* ============================================================
+   MonoWeather — Brutalist Design System
+   Brand: Geist Mono, 0rem radius, no shadows, monochromatic
+   ============================================================ */
+
+@theme inline {
+    /* Typography */
+    --font-mono: 'Geist Mono', 'SF Mono', 'Consolas', 'Courier New', monospace;
+
+    /* Border Radius — Strictly 0 everywhere */
+    --radius: 0rem;
+
+    /* Light Mode Colors (default) */
+    --color-background: #ffffff;
+    --color-foreground: #0a0a0a;
+    --color-card: #ffffff;
+    --color-card-foreground: #0a0a0a;
+    --color-popover: #ffffff;
+    --color-popover-foreground: #0a0a0a;
+    --color-primary: #0a0a0a;
+    --color-primary-foreground: #fafafa;
+    --color-secondary: #f5f5f5;
+    --color-secondary-foreground: #0a0a0a;
+    --color-muted: #f5f5f5;
+    --color-muted-foreground: #717171;
+    --color-accent: #f5f5f5;
+    --color-accent-foreground: #0a0a0a;
+    --color-destructive: #e7000b;
+    --color-destructive-foreground: #fafafa;
+    --color-border: #e5e5e5;
+    --color-input: #e5e5e5;
+    --color-ring: #a1a1a1;
+    --color-sidebar: #fafafa;
+    --color-sidebar-foreground: #0a0a0a;
+    --color-sidebar-border: #e5e5e5;
+    --color-chart-1: #737373;
+    --color-chart-2: #525252;
+    --color-chart-3: #a3a3a3;
+    --color-chart-4: #404040;
+    --color-chart-5: #d4d4d4;
+}
+
+/* Dark Mode Overrides */
+.dark {
+    --color-background: #0a0a0a;
+    --color-foreground: #fafafa;
+    --color-card: #191919;
+    --color-card-foreground: #fafafa;
+    --color-popover: #191919;
+    --color-popover-foreground: #fafafa;
+    --color-primary: #fafafa;
+    --color-primary-foreground: #0a0a0a;
+    --color-secondary: #262626;
+    --color-secondary-foreground: #fafafa;
+    --color-muted: #262626;
+    --color-muted-foreground: #a1a1a1;
+    --color-accent: #262626;
+    --color-accent-foreground: #fafafa;
+    --color-destructive: #ff6467;
+    --color-destructive-foreground: #0a0a0a;
+    --color-border: #383838;
+    --color-input: #383838;
+    --color-ring: #737373;
+    --color-sidebar: #171717;
+    --color-sidebar-foreground: #fafafa;
+    --color-sidebar-border: #383838;
+    --color-chart-1: #737373;
+    --color-chart-2: #a3a3a3;
+    --color-chart-3: #525252;
+    --color-chart-4: #d4d4d4;
+    --color-chart-5: #404040;
+}
+
+/* ============================================================
+   Base Styles
+   ============================================================ */
+
+* {
+    border-color: var(--color-border);
+}
+
+html {
+    font-family: var(--font-mono);
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-mono);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ============================================================
+   Utility Classes
+   ============================================================ */
+
+/* Scrollbar styling to match brutalist aesthetic */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--color-muted);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--color-muted-foreground);
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--color-foreground);
+}
+
+/* Transition utilities for dark mode toggle */
+.theme-transition,
+.theme-transition *,
+.theme-transition *::before,
+.theme-transition *::after {
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease !important;
 }
