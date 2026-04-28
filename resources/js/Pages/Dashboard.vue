@@ -1,5 +1,8 @@
 <template>
     <AppLayout>
+        <template #search>
+            <CitySearch />
+        </template>
         <Head title="Dashboard" />
 
         <div class="space-y-6">
@@ -64,6 +67,7 @@
 <script setup>
 import { Head } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import CitySearch from '@/Components/CitySearch.vue';
 import CurrentWeatherCard from '@/Components/CurrentWeatherCard.vue';
 import HourlyForecast from '@/Components/HourlyForecast.vue';
 import DailyForecast from '@/Components/DailyForecast.vue';
