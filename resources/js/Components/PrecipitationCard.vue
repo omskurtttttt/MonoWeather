@@ -18,19 +18,15 @@
 import { computed } from 'vue';
 import DetailCard from './DetailCard.vue';
 import { formatPrecipitation, formatVisibility } from '@/Utils/units';
+import { usePreferences } from '@/Composables/usePreferences';
 
 const props = defineProps({
     precipitation: Number, // in mm
     visibility: Number, // visibility isn't directly in the weather data array we requested, but we'll prepare the prop. We can calculate daily sum.
 });
 
-const getPrecipUnit = () => {
-    if (typeof window !== 'undefined') {
-        return localStorage.getItem('monoweather-precip') || 'mm';
-    }
-    return 'mm';
-};
+const { precipUnit } = usePreferences();
 
-const precipitationDisplay = computed(() => formatPrecipitation(props.precipitation, getPrecipUnit()));
+const precipitationDisplay = computed(() => formatPrecipitation(props.precipitation, precipUnit.value));
 const visibilityDisplay = computed(() => formatVisibility(props.visibility));
 </script>

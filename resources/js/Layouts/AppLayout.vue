@@ -13,17 +13,17 @@
             <div class="flex items-center gap-2">
                 <button
                     id="mobile-unit-toggle"
-                    @click="toggleUnit"
+                    @click="toggleTempUnit"
                     class="px-2 py-1 text-xs border border-border hover:bg-muted transition-colors"
                 >
-                    {{ unit === 'celsius' ? '°C' : '°F' }}
+                    {{ tempUnit === 'celsius' ? '°C' : '°F' }}
                 </button>
                 <button
                     id="mobile-theme-toggle"
                     @click="toggleTheme"
                     class="p-2 hover:bg-muted transition-colors"
                 >
-                    <Sun v-if="isDark" :size="18" :stroke-width="1.5" />
+                    <Sun v-if="theme === 'dark'" :size="18" :stroke-width="1.5" />
                     <Moon v-else :size="18" :stroke-width="1.5" />
                 </button>
             </div>
@@ -110,17 +110,17 @@
                 <div class="flex items-center gap-3">
                     <button
                         id="unit-toggle"
-                        @click="toggleUnit"
+                        @click="toggleTempUnit"
                         class="px-3 py-1.5 text-xs border border-border hover:bg-muted transition-colors font-mono"
                     >
-                        {{ unit === 'celsius' ? '°C' : '°F' }}
+                        {{ tempUnit === 'celsius' ? '°C' : '°F' }}
                     </button>
                     <button
                         id="theme-toggle"
                         @click="toggleTheme"
                         class="p-2 border border-border hover:bg-muted transition-colors"
                     >
-                        <Sun v-if="isDark" :size="16" :stroke-width="1.5" />
+                        <Sun v-if="theme === 'dark'" :size="16" :stroke-width="1.5" />
                         <Moon v-else :size="16" :stroke-width="1.5" />
                     </button>
                 </div>
@@ -146,38 +146,16 @@ import {
     Map,
     Settings,
 } from 'lucide-vue-next';
+import { usePreferences } from '@/Composables/usePreferences';
 
 // --- Sidebar State ---
 const sidebarOpen = ref(false);
 
-// --- Theme ---
-const isDark = ref(false);
-
-function toggleTheme() {
-    isDark.value = !isDark.value;
-    document.documentElement.classList.toggle('dark', isDark.value);
-    localStorage.setItem('monoweather-theme', isDark.value ? 'dark' : 'light');
-}
+// --- Preferences ---
+const { theme, tempUnit, toggleTheme, toggleTempUnit, initialize } = usePreferences();
 
 onMounted(() => {
-    const saved = localStorage.getItem('monoweather-theme');
-    if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-        isDark.value = true;
-        document.documentElement.classList.add('dark');
-    }
-});
-
-// --- Units ---
-const unit = ref('celsius');
-
-function toggleUnit() {
-    unit.value = unit.value === 'celsius' ? 'fahrenheit' : 'celsius';
-    localStorage.setItem('monoweather-unit', unit.value);
-}
-
-onMounted(() => {
-    const savedUnit = localStorage.getItem('monoweather-unit');
-    if (savedUnit) unit.value = savedUnit;
+    initialize();
 });
 
 // --- Navigation ---

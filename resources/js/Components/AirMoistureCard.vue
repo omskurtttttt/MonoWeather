@@ -32,6 +32,7 @@
 import { computed } from 'vue';
 import DetailCard from './DetailCard.vue';
 import { formatHumidity, formatPressure, formatTempShort } from '@/Utils/units';
+import { usePreferences } from '@/Composables/usePreferences';
 
 const props = defineProps({
     humidity: Number,
@@ -39,14 +40,9 @@ const props = defineProps({
     pressure: Number, // in hPa
 });
 
-const getTempUnit = () => {
-    if (typeof window !== 'undefined') {
-        return localStorage.getItem('monoweather-unit') || 'celsius';
-    }
-    return 'celsius';
-};
+const { tempUnit } = usePreferences();
 
 const humidityDisplay = computed(() => formatHumidity(props.humidity));
-const dewPointDisplay = computed(() => formatTempShort(props.dewPoint, getTempUnit()));
+const dewPointDisplay = computed(() => formatTempShort(props.dewPoint, tempUnit.value));
 const pressureDisplay = computed(() => formatPressure(props.pressure));
 </script>

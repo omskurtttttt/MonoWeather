@@ -49,6 +49,7 @@ import { getDayOfWeek } from '@/Utils/dateHelpers';
 import { formatTemperature } from '@/Utils/units';
 import { getWeatherIcon } from '@/Utils/weatherCodes';
 import * as LucideIcons from 'lucide-vue-next';
+import { usePreferences } from '@/Composables/usePreferences';
 
 const props = defineProps({
     daily: {
@@ -57,17 +58,11 @@ const props = defineProps({
     }
 });
 
-const getUnit = () => {
-    if (typeof window !== 'undefined') {
-        return localStorage.getItem('monoweather-unit') || 'celsius';
-    }
-    return 'celsius';
-};
+const { tempUnit } = usePreferences();
 
 const dailyData = computed(() => {
     if (!props.daily?.time || !props.daily.time.length) return [];
 
-    const unit = getUnit();
     const minTemps = props.daily.temperature_min;
     const maxTemps = props.daily.temperature_max;
     
@@ -92,8 +87,8 @@ const dailyData = computed(() => {
             dayName: getDayOfWeek(timeStr),
             iconComponent: LucideIcons[iconName] || LucideIcons.Cloud,
             precipChance: precip || 0,
-            minTempDisplay: formatTemperature(minT, unit, false),
-            maxTempDisplay: formatTemperature(maxT, unit, false),
+            minTempDisplay: formatTemperature(minT, tempUnit.value, false),
+            maxTempDisplay: formatTemperature(maxT, tempUnit.value, false),
             barLeft: Math.max(0, leftPercent),
             barWidth: Math.max(2, widthPercent) // Give it at least 2% width so it's visible if min==max
         };

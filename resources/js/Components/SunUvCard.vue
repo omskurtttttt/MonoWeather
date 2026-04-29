@@ -35,6 +35,7 @@ import DetailCard from './DetailCard.vue';
 import { Sunrise, Sunset } from 'lucide-vue-next';
 import { formatTime } from '@/Utils/dateHelpers';
 import { getUvLabel } from '@/Utils/weatherCodes';
+import { usePreferences } from '@/Composables/usePreferences';
 
 const props = defineProps({
     sunrise: String,
@@ -42,14 +43,9 @@ const props = defineProps({
     uvIndex: Number,
 });
 
-const getTimeFormat = () => {
-    if (typeof window !== 'undefined') {
-        return localStorage.getItem('monoweather-time') || '24h';
-    }
-    return '24h';
-};
+const { timeFormat } = usePreferences();
 
-const sunriseDisplay = computed(() => formatTime(props.sunrise, getTimeFormat()));
-const sunsetDisplay = computed(() => formatTime(props.sunset, getTimeFormat()));
+const sunriseDisplay = computed(() => formatTime(props.sunrise, timeFormat.value));
+const sunsetDisplay = computed(() => formatTime(props.sunset, timeFormat.value));
 const uvLabel = computed(() => getUvLabel(props.uvIndex));
 </script>

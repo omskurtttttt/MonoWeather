@@ -29,6 +29,7 @@ import DetailCard from './DetailCard.vue';
 import { Navigation } from 'lucide-vue-next';
 import { formatWindSpeed } from '@/Utils/units';
 import { getWindDirection } from '@/Utils/weatherCodes';
+import { usePreferences } from '@/Composables/usePreferences';
 
 const props = defineProps({
     windSpeed: Number,
@@ -36,14 +37,9 @@ const props = defineProps({
     windDirection: Number, // Degrees 0-360
 });
 
-const getUnit = () => {
-    if (typeof window !== 'undefined') {
-        return localStorage.getItem('monoweather-wind') || 'kmh';
-    }
-    return 'kmh';
-};
+const { windUnit } = usePreferences();
 
-const windSpeedDisplay = computed(() => formatWindSpeed(props.windSpeed, getUnit()));
-const windGustsDisplay = computed(() => formatWindSpeed(props.windGusts, getUnit()));
+const windSpeedDisplay = computed(() => formatWindSpeed(props.windSpeed, windUnit.value));
+const windGustsDisplay = computed(() => formatWindSpeed(props.windGusts, windUnit.value));
 const windDirectionLabel = computed(() => getWindDirection(props.windDirection));
 </script>

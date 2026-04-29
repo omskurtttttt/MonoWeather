@@ -28,6 +28,7 @@ import { getWeatherInfo } from '@/Utils/weatherCodes';
 import { formatTemperature } from '@/Utils/units';
 import { getRelativeTime } from '@/Utils/dateHelpers';
 import * as LucideIcons from 'lucide-vue-next';
+import { usePreferences } from '@/Composables/usePreferences';
 
 const props = defineProps({
     city: {
@@ -44,17 +45,7 @@ const props = defineProps({
     }
 });
 
-// Since we are not doing the global preferences until Day 4, 
-// we will just use standard 'celsius' for now, or check localStorage if possible.
-// For simplicity in Day 2 MVP, hardcode to celsius and rely on the utils defaults,
-// although the AppLayout does have a toggle that updates localStorage.
-// We'll read it directly here for now to support the toggle minimally before Day 4's composable.
-const getUnit = () => {
-    if (typeof window !== 'undefined') {
-        return localStorage.getItem('monoweather-unit') || 'celsius';
-    }
-    return 'celsius';
-};
+const { tempUnit } = usePreferences();
 
 const weatherInfo = computed(() => {
     if (!props.weather?.current) return { description: '--', icon: 'Cloud' };
@@ -71,17 +62,17 @@ const weatherIcon = computed(() => {
 
 const formattedTemp = computed(() => {
     if (!props.weather?.current) return '--°';
-    return formatTemperature(props.weather.current.temperature, getUnit(), false);
+    return formatTemperature(props.weather.current.temperature, tempUnit.value, false);
 });
 
 const highTemp = computed(() => {
     if (!props.weather?.daily?.temperature_max?.[0]) return '--°';
-    return formatTemperature(props.weather.daily.temperature_max[0], getUnit(), false);
+    return formatTemperature(props.weather.daily.temperature_max[0], tempUnit.value, false);
 });
 
 const lowTemp = computed(() => {
     if (!props.weather?.daily?.temperature_min?.[0]) return '--°';
-    return formatTemperature(props.weather.daily.temperature_min[0], getUnit(), false);
+    return formatTemperature(props.weather.daily.temperature_min[0], tempUnit.value, false);
 });
 
 const lastUpdated = computed(() => {

@@ -26,6 +26,7 @@ import { formatHour, isCurrentHour } from '@/Utils/dateHelpers';
 import { formatTemperature } from '@/Utils/units';
 import { getWeatherIcon } from '@/Utils/weatherCodes';
 import * as LucideIcons from 'lucide-vue-next';
+import { usePreferences } from '@/Composables/usePreferences';
 
 const props = defineProps({
     hourly: {
@@ -34,25 +35,10 @@ const props = defineProps({
     }
 });
 
-const getUnit = () => {
-    if (typeof window !== 'undefined') {
-        return localStorage.getItem('monoweather-unit') || 'celsius';
-    }
-    return 'celsius';
-};
-
-const getTimeFormat = () => {
-    if (typeof window !== 'undefined') {
-        return localStorage.getItem('monoweather-time') || '24h';
-    }
-    return '24h';
-};
+const { tempUnit, timeFormat } = usePreferences();
 
 const hourlyData = computed(() => {
     if (!props.hourly?.time || !props.hourly.time.length) return [];
-
-    const unit = getUnit();
-    const timeFormat = getTimeFormat();
 
     return props.hourly.time.map((timeStr, index) => {
         const temp = props.hourly.temperature[index];
@@ -62,8 +48,8 @@ const hourlyData = computed(() => {
         const iconName = getWeatherIcon(code, !!isDay);
         
         return {
-            timeDisplay: formatHour(timeStr, timeFormat),
-            tempDisplay: formatTemperature(temp, unit, false),
+            timeDisplay: formatHour(timeStr, timeFormat.value),
+            tempDisplay: formatTemperature(temp, tempUnit.value, false),
             iconComponent: LucideIcons[iconName] || LucideIcons.Cloud,
             isCurrent: isCurrentHour(timeStr),
         };
