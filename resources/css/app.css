@@ -18,65 +18,96 @@
     /* Border Radius — Strictly 0 everywhere */
     --radius: 0rem;
 
+    /* Map Tailwind colors to real CSS variables for dynamic theme switching */
+    --color-background: var(--color-bg);
+    --color-foreground: var(--color-fg);
+    --color-card: var(--color-crd);
+    --color-card-foreground: var(--color-crd-fg);
+    --color-popover: var(--color-pop);
+    --color-popover-foreground: var(--color-pop-fg);
+    --color-primary: var(--color-pri);
+    --color-primary-foreground: var(--color-pri-fg);
+    --color-secondary: var(--color-sec);
+    --color-secondary-foreground: var(--color-sec-fg);
+    --color-muted: var(--color-mut);
+    --color-muted-foreground: var(--color-mut-fg);
+    --color-accent: var(--color-acc);
+    --color-accent-foreground: var(--color-acc-fg);
+    --color-destructive: var(--color-des);
+    --color-destructive-foreground: var(--color-des-fg);
+    --color-border: var(--color-brd);
+    --color-input: var(--color-inp);
+    --color-ring: var(--color-rng);
+    --color-sidebar: var(--color-sdb);
+    --color-sidebar-foreground: var(--color-sdb-fg);
+    --color-sidebar-border: var(--color-sdb-brd);
+    --color-chart-1: var(--color-ch1);
+    --color-chart-2: var(--color-ch2);
+    --color-chart-3: var(--color-ch3);
+    --color-chart-4: var(--color-ch4);
+    --color-chart-5: var(--color-ch5);
+}
+
+:root {
     /* Light Mode Colors (default) */
-    --color-background: #ffffff;
-    --color-foreground: #0a0a0a;
-    --color-card: #ffffff;
-    --color-card-foreground: #0a0a0a;
-    --color-popover: #ffffff;
-    --color-popover-foreground: #0a0a0a;
-    --color-primary: #0a0a0a;
-    --color-primary-foreground: #fafafa;
-    --color-secondary: #f5f5f5;
-    --color-secondary-foreground: #0a0a0a;
-    --color-muted: #f5f5f5;
-    --color-muted-foreground: #717171;
-    --color-accent: #f5f5f5;
-    --color-accent-foreground: #0a0a0a;
-    --color-destructive: #e7000b;
-    --color-destructive-foreground: #fafafa;
-    --color-border: #e5e5e5;
-    --color-input: #e5e5e5;
-    --color-ring: #a1a1a1;
-    --color-sidebar: #fafafa;
-    --color-sidebar-foreground: #0a0a0a;
-    --color-sidebar-border: #e5e5e5;
-    --color-chart-1: #737373;
-    --color-chart-2: #525252;
-    --color-chart-3: #a3a3a3;
-    --color-chart-4: #404040;
-    --color-chart-5: #d4d4d4;
+    --color-bg: #ffffff;
+    --color-fg: #0a0a0a;
+    --color-crd: #ffffff;
+    --color-crd-fg: #0a0a0a;
+    --color-pop: #ffffff;
+    --color-pop-fg: #0a0a0a;
+    --color-pri: #0a0a0a;
+    --color-pri-fg: #fafafa;
+    --color-sec: #f5f5f5;
+    --color-sec-fg: #0a0a0a;
+    --color-mut: #f5f5f5;
+    --color-mut-fg: #717171;
+    --color-acc: #f5f5f5;
+    --color-acc-fg: #0a0a0a;
+    --color-des: #e7000b;
+    --color-des-fg: #fafafa;
+    --color-brd: #e5e5e5;
+    --color-inp: #e5e5e5;
+    --color-rng: #a1a1a1;
+    --color-sdb: #fafafa;
+    --color-sdb-fg: #0a0a0a;
+    --color-sdb-brd: #e5e5e5;
+    --color-ch1: #737373;
+    --color-ch2: #525252;
+    --color-ch3: #a3a3a3;
+    --color-ch4: #404040;
+    --color-ch5: #d4d4d4;
 }
 
 /* Dark Mode Overrides */
 .dark {
-    --color-background: #0a0a0a;
-    --color-foreground: #fafafa;
-    --color-card: #191919;
-    --color-card-foreground: #fafafa;
-    --color-popover: #191919;
-    --color-popover-foreground: #fafafa;
-    --color-primary: #fafafa;
-    --color-primary-foreground: #0a0a0a;
-    --color-secondary: #262626;
-    --color-secondary-foreground: #fafafa;
-    --color-muted: #262626;
-    --color-muted-foreground: #a1a1a1;
-    --color-accent: #262626;
-    --color-accent-foreground: #fafafa;
-    --color-destructive: #ff6467;
-    --color-destructive-foreground: #0a0a0a;
-    --color-border: #383838;
-    --color-input: #383838;
-    --color-ring: #737373;
-    --color-sidebar: #171717;
-    --color-sidebar-foreground: #fafafa;
-    --color-sidebar-border: #383838;
-    --color-chart-1: #737373;
-    --color-chart-2: #a3a3a3;
-    --color-chart-3: #525252;
-    --color-chart-4: #d4d4d4;
-    --color-chart-5: #404040;
+    --color-bg: #0a0a0a;
+    --color-fg: #fafafa;
+    --color-crd: #191919;
+    --color-crd-fg: #fafafa;
+    --color-pop: #191919;
+    --color-pop-fg: #fafafa;
+    --color-pri: #fafafa;
+    --color-pri-fg: #0a0a0a;
+    --color-sec: #262626;
+    --color-sec-fg: #fafafa;
+    --color-mut: #262626;
+    --color-mut-fg: #a1a1a1;
+    --color-acc: #262626;
+    --color-acc-fg: #fafafa;
+    --color-des: #ff6467;
+    --color-des-fg: #0a0a0a;
+    --color-brd: #383838;
+    --color-inp: #383838;
+    --color-rng: #737373;
+    --color-sdb: #171717;
+    --color-sdb-fg: #fafafa;
+    --color-sdb-brd: #383838;
+    --color-ch1: #737373;
+    --color-ch2: #a3a3a3;
+    --color-ch3: #525252;
+    --color-ch4: #d4d4d4;
+    --color-ch5: #404040;
 }
 
 /* ============================================================
