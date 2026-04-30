@@ -44,6 +44,7 @@
 
                     <HourlyForecast 
                         :hourly="weather.hourly" 
+                        class="md:col-span-2 xl:col-span-3"
                     />
                 </div>
 
@@ -77,6 +78,7 @@
     </AppLayout>
 </template>
 
+<script setup>
 import { ref, onMounted, onUnmounted } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';

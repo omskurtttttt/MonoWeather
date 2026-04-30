@@ -4,6 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="MonoWeather — A minimalist, brutalist weather dashboard powered by Open-Meteo.">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+
+    <!-- Open Graph Meta Tags -->
+    <meta property="og:title" content="MonoWeather">
+    <meta property="og:description" content="A brutalist, data-driven weather dashboard.">
+    <meta property="og:type" content="website">
 
     <title inertia>{{ config('app.name', 'MonoWeather') }}</title>
 
