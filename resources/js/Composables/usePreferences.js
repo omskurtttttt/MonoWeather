@@ -1,4 +1,5 @@
-import { ref, watch, onMounted } from 'vue';
+import { ref, watch } from 'vue';
+import { router, usePage } from '@inertiajs/vue3';
 
 const theme = ref('system');
 const tempUnit = ref('celsius');
@@ -8,21 +9,49 @@ const timeFormat = ref('24h');
 const isInitialized = ref(false);
 
 export function usePreferences() {
+    const syncToDatabase = () => {
+        const page = usePage();
+        if (page.props.auth?.user) {
+            router.patch(route('profile.preferences'), {
+                theme: theme.value,
+                tempUnit: tempUnit.value,
+                windUnit: windUnit.value,
+                precipUnit: precipUnit.value,
+                timeFormat: timeFormat.value,
+            }, {
+                preserveScroll: true,
+                preserveState: true,
+            });
+        }
+    };
+
     const initialize = () => {
         if (isInitialized.value || typeof window === 'undefined') return;
 
-        // Load from localStorage
-        const savedTheme = localStorage.getItem('monoweather-theme');
-        const savedTemp = localStorage.getItem('monoweather-unit'); // Kept this key for backward compatibility from Day 1
-        const savedWind = localStorage.getItem('monoweather-wind');
-        const savedPrecip = localStorage.getItem('monoweather-precip');
-        const savedTime = localStorage.getItem('monoweather-time');
+        const page = usePage();
+        const userPrefs = page.props.auth?.user?.preferences;
 
-        if (savedTheme) theme.value = savedTheme;
-        if (savedTemp) tempUnit.value = savedTemp;
-        if (savedWind) windUnit.value = savedWind;
-        if (savedPrecip) precipUnit.value = savedPrecip;
-        if (savedTime) timeFormat.value = savedTime;
+        if (userPrefs) {
+            // Load from database if user is logged in
+            theme.value = userPrefs.theme || 'system';
+            tempUnit.value = userPrefs.tempUnit || 'celsius';
+            windUnit.value = userPrefs.windUnit || 'kmh';
+            precipUnit.value = userPrefs.precipUnit || 'mm';
+            timeFormat.value = userPrefs.timeFormat || '24h';
+        } else {
+            // Load from localStorage for guests
+            const savedTheme = localStorage.getItem('monoweather-theme');
+            const savedTemp = localStorage.getItem('monoweather-unit');
+            const savedWind = localStorage.getItem('monoweather-wind');
+            const savedPrecip = localStorage.getItem('monoweather-precip');
+            const savedTime = localStorage.getItem('monoweather-time');
+
+            if (savedTheme) theme.value = savedTheme;
+            if (savedTemp) tempUnit.value = savedTemp;
+            if (savedWind) windUnit.value = savedWind;
+            if (savedPrecip) precipUnit.value = savedPrecip;
+            if (savedTime) timeFormat.value = savedTime;
+        }
 
         applyTheme(theme.value);
         isInitialized.value = true;
@@ -45,22 +74,27 @@ export function usePreferences() {
     watch(theme, (newVal) => {
         localStorage.setItem('monoweather-theme', newVal);
         applyTheme(newVal);
+        if (isInitialized.value) syncToDatabase();
     });
 
     watch(tempUnit, (newVal) => {
         localStorage.setItem('monoweather-unit', newVal);
+        if (isInitialized.value) syncToDatabase();
     });
 
     watch(windUnit, (newVal) => {
         localStorage.setItem('monoweather-wind', newVal);
+        if (isInitialized.value) syncToDatabase();
     });
 
     watch(precipUnit, (newVal) => {
         localStorage.setItem('monoweather-precip', newVal);
+        if (isInitialized.value) syncToDatabase();
     });
 
     watch(timeFormat, (newVal) => {
         localStorage.setItem('monoweather-time', newVal);
+        if (isInitialized.value) syncToDatabase();
     });
 
     // Helper to toggle theme cyclically or specific to light/dark if needed by AppLayout

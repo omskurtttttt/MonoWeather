@@ -124,16 +124,36 @@
                 </div>
             </div>
 
-            <!-- Account Settings Placeholder (For Day 5 / v2) -->
-            <div class="border border-border bg-card opacity-50 pointer-events-none">
-                <div class="px-6 py-4 border-b border-border">
-                    <p class="text-xs text-muted-foreground uppercase tracking-widest flex items-center gap-2">
-                        Account
-                        <span class="bg-muted text-[9px] px-1.5 py-0.5 uppercase tracking-tighter">Coming Soon</span>
-                    </p>
+            <!-- Account Settings -->
+            <div class="border border-border bg-card">
+                <div class="px-6 py-4 border-b border-border flex items-center justify-between">
+                    <p class="text-xs text-muted-foreground uppercase tracking-widest">Account</p>
                 </div>
                 <div class="p-6">
-                    <p class="text-xs text-muted-foreground">Sign in to sync your saved locations and preferences across devices.</p>
+                    <div v-if="$page.props.auth?.user" class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <p class="text-sm font-semibold">Profile & Security</p>
+                            <p class="text-xs text-muted-foreground mt-1">Update your name, email, or password.</p>
+                        </div>
+                        <Link 
+                            :href="route('profile.edit')"
+                            class="inline-flex items-center justify-center border border-border bg-foreground text-background px-4 py-2 text-xs font-semibold tracking-widest uppercase transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                        >
+                            Manage Account
+                        </Link>
+                    </div>
+                    <div v-else class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <div>
+                            <p class="text-sm font-semibold">Sign In Required</p>
+                            <p class="text-xs text-muted-foreground mt-1">Sign in to sync your saved locations and preferences across devices.</p>
+                        </div>
+                        <Link 
+                            :href="route('login')"
+                            class="inline-flex items-center justify-center border border-border bg-foreground text-background px-4 py-2 text-xs font-semibold tracking-widest uppercase transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+                        >
+                            Log in
+                        </Link>
+                    </div>
                 </div>
             </div>
         </div>
@@ -141,7 +161,7 @@
 </template>
 
 <script setup>
-import { Head } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { usePreferences } from '@/Composables/usePreferences';
 

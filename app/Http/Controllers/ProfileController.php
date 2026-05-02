@@ -60,4 +60,23 @@ class ProfileController extends Controller
 
         return Redirect::to('/');
     }
+    /**
+     * Update the user's preferences.
+     */
+    public function updatePreferences(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'theme' => ['required', 'string', 'in:light,dark,system'],
+            'tempUnit' => ['required', 'string', 'in:celsius,fahrenheit'],
+            'windUnit' => ['required', 'string', 'in:kmh,mph,knots'],
+            'precipUnit' => ['required', 'string', 'in:mm,inch'],
+            'timeFormat' => ['required', 'string', 'in:12h,24h'],
+        ]);
+
+        $request->user()->update([
+            'preferences' => $validated,
+        ]);
+
+        return Redirect::back();
+    }
 }
