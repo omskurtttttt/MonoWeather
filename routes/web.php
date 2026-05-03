@@ -3,6 +3,7 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SavedLocationController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -20,6 +21,10 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/preferences', [ProfileController::class, 'updatePreferences'])->name('profile.preferences');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::get('/api/saved-locations', [SavedLocationController::class, 'index'])->name('saved-locations.index');
+    Route::post('/api/saved-locations', [SavedLocationController::class, 'store'])->name('saved-locations.store');
+    Route::delete('/api/saved-locations/{id}', [SavedLocationController::class, 'destroy'])->name('saved-locations.destroy');
 });
 
 require __DIR__.'/auth.php';
