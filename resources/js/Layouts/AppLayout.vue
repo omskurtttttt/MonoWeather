@@ -55,7 +55,7 @@
             <nav class="flex-1 px-3 py-4">
                 <ul class="space-y-1">
                     <li v-for="item in navItems" :key="item.name">
-                        <a
+                        <Link
                             :id="`nav-${item.name.toLowerCase().replace(/\s+/g, '-')}`"
                             :href="item.href"
                             :class="[
@@ -73,7 +73,7 @@
                                 v-if="item.disabled"
                                 class="ml-auto text-[10px] uppercase tracking-widest text-muted-foreground"
                             >v2</span>
-                        </a>
+                        </Link>
                     </li>
                 </ul>
             </nav>
@@ -136,6 +136,7 @@
 
 <script setup>
 import { ref, computed, onMounted, markRaw } from 'vue';
+import { Link } from '@inertiajs/vue3';
 import {
     Menu,
     Search,
@@ -171,10 +172,10 @@ const navItems = computed(() => [
     },
     {
         name: 'Saved Locations',
-        href: '#',
+        href: '/saved-locations',
         icon: markRaw(MapPin),
-        active: false,
-        disabled: true,
+        active: currentPath === '/saved-locations',
+        disabled: false,
     },
     {
         name: 'Maps',

@@ -8,9 +8,21 @@
         <div class="space-y-6">
             <!-- Page Header -->
             <div class="flex items-center justify-between">
-                <div>
-                    <h1 class="text-lg font-semibold tracking-tight">Dashboard</h1>
-                    <p class="text-xs text-muted-foreground mt-1">{{ city || 'Daraga, Albay' }}</p>
+                <div class="flex items-center gap-4">
+                    <div>
+                        <h1 class="text-lg font-semibold tracking-tight">Dashboard</h1>
+                        <p class="text-xs text-muted-foreground mt-1">{{ city || 'Daraga, Albay' }}</p>
+                    </div>
+                    <button 
+                        v-if="$page.props.auth?.user && weather"
+                        @click="toggleSaveLocation"
+                        class="p-2 border transition-colors flex items-center justify-center"
+                        :class="isSaved ? 'border-foreground bg-foreground text-background' : 'border-border bg-card text-foreground hover:bg-muted'"
+                        :title="isSaved ? 'Remove from Saved Locations' : 'Add to Saved Locations'"
+                    >
+                        <MapPin v-if="!isSaved" :size="16" :stroke-width="1.5" />
+                        <MapPinOff v-else :size="16" :stroke-width="1.5" />
+                    </button>
                 </div>
                 <div class="text-[10px] text-muted-foreground uppercase tracking-widest">
                     Live
@@ -79,7 +91,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import CitySearch from '@/Components/CitySearch.vue';
@@ -92,10 +104,16 @@ import AirMoistureCard from '@/Components/AirMoistureCard.vue';
 import PrecipitationCard from '@/Components/PrecipitationCard.vue';
 import SkeletonCard from '@/Components/SkeletonCard.vue';
 import ErrorState from '@/Components/ErrorState.vue';
+import { MapPin, MapPinOff } from 'lucide-vue-next';
+import { usePage } from '@inertiajs/vue3';
+import axios from 'axios';
 
 const props = defineProps({
     city: String,
     country: String,
+    latitude: Number,
+    longitude: Number,
+    timezone: String,
     weather: Object,
     error: String,
 });
@@ -105,9 +123,56 @@ const isLoading = ref(false);
 const startLoading = () => isLoading.value = true;
 const stopLoading = () => isLoading.value = false;
 
+const savedLocations = ref([]);
+const page = usePage();
+
+const isSaved = computed(() => {
+    return savedLocations.value.some(loc => 
+        Math.abs(loc.latitude - props.latitude) < 0.01 && 
+        Math.abs(loc.longitude - props.longitude) < 0.01
+    );
+});
+
+const fetchSavedLocations = async () => {
+    if (!page.props.auth?.user) return;
+    try {
+        const response = await axios.get('/api/saved-locations');
+        savedLocations.value = response.data;
+    } catch (e) {
+        console.error('Failed to fetch saved locations', e);
+    }
+};
+
+const toggleSaveLocation = async () => {
+    if (!page.props.auth?.user) return;
+    try {
+        if (isSaved.value) {
+            const loc = savedLocations.value.find(l => 
+                Math.abs(l.latitude - props.latitude) < 0.01 && 
+                Math.abs(l.longitude - props.longitude) < 0.01
+            );
+            if (loc) await axios.delete(`/api/saved-locations/${loc.id}`);
+        } else {
+            await axios.post('/api/saved-locations', {
+                city_name: props.city,
+                country: props.country,
+                latitude: props.latitude,
+                longitude: props.longitude,
+            });
+        }
+        await fetchSavedLocations();
+    } catch (e) {
+        console.error('Failed to toggle saved location', e);
+        if (e.response?.status === 422) {
+            alert(e.response.data.message);
+        }
+    }
+};
+
 onMounted(() => {
     router.on('start', startLoading);
     router.on('finish', stopLoading);
+    fetchSavedLocations();
 });
 
 onUnmounted(() => {

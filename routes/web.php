@@ -13,6 +13,10 @@ Route::get('/settings', function () {
     return Inertia::render('Settings');
 })->name('settings');
 
+Route::get('/saved-locations', function () {
+    return Inertia::render('SavedLocations');
+})->name('saved-locations');
+
 // City search API (JSON endpoint for autocomplete)
 Route::get('/api/search', [SearchController::class, 'search'])->name('search');
 
