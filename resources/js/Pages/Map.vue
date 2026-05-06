@@ -65,10 +65,19 @@ const initMap = async () => {
             // Get the latest timestamp
             const latestTime = radarData.radar.past[radarData.radar.past.length - 1].time;
             
+            // Add RainViewer coverage mask (shows where radars are actually scanning)
+            L.tileLayer('https://tilecache.rainviewer.com/v2/coverage/0/256/{z}/{x}/{y}/0/0_0.png', {
+                tileSize: 256,
+                opacity: 0.15,
+                transparent: true,
+                zIndex: 9,
+                maxNativeZoom: 7
+            }).addTo(map);
+
             // Add RainViewer radar layer
             radarLayer = L.tileLayer(`https://tilecache.rainviewer.com/v2/radar/${latestTime}/256/{z}/{x}/{y}/2/1_1.png`, {
                 tileSize: 256,
-                opacity: 0.6,
+                opacity: 0.85,
                 transparent: true,
                 attribution: '<a href="https://rainviewer.com" target="_blank">rainnviewer.com</a>',
                 zIndex: 10,
