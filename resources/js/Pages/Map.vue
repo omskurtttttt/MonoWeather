@@ -71,7 +71,8 @@ const initMap = async () => {
                 opacity: 0.6,
                 transparent: true,
                 attribution: '<a href="https://rainviewer.com" target="_blank">rainnviewer.com</a>',
-                zIndex: 10
+                zIndex: 10,
+                maxNativeZoom: 7
             }).addTo(map);
         }
     } catch (e) {
