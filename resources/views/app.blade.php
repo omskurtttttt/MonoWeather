@@ -13,6 +13,7 @@
     <meta property="og:type" content="website">
 
     <title inertia>{{ config('app.name', 'MonoWeather') }}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 
     <!-- Geist Mono Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
