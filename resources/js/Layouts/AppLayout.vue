@@ -144,7 +144,7 @@ import {
     Moon,
     LayoutDashboard,
     MapPin,
-    Map,
+    Map as MapIcon,
     Settings,
 } from 'lucide-vue-next';
 import { usePreferences } from '@/Composables/usePreferences';
@@ -179,10 +179,10 @@ const navItems = computed(() => [
     },
     {
         name: 'Maps',
-        href: '#',
-        icon: markRaw(Map),
-        active: false,
-        disabled: true,
+        href: '/map',
+        icon: markRaw(MapIcon),
+        active: currentPath === '/map',
+        disabled: false,
     },
     {
         name: 'Settings',
