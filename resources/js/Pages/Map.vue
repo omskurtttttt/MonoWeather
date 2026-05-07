@@ -11,16 +11,52 @@
             </div>
 
             <!-- Map Container -->
-            <div id="weather-map" class="flex-1 w-full relative z-0 grayscale-map"></div>
+            <div class="flex-1 w-full relative z-0">
+                <div id="weather-map" class="w-full h-full"></div>
+
+                <!-- Rain Intensity Legend -->
+                <div class="absolute top-4 right-4 z-[1000] bg-card border border-border p-3 shadow-sm flex flex-col gap-1 w-36 pointer-events-none">
+                    <p class="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">Precipitation</p>
+                    <div class="h-2 w-full border border-border" style="background: linear-gradient(to right, #0088ff, #ffee00, #ff0000, #8800ff)"></div>
+                    <div class="flex justify-between text-[10px] font-mono text-foreground mt-1">
+                        <span>Light</span>
+                        <span>Extreme</span>
+                    </div>
+                </div>
+
+                <!-- Radar Controls -->
+                <div v-if="radarTimestamps.length > 0" class="absolute bottom-6 left-1/2 -translate-x-1/2 z-[1000] bg-card border border-border p-3 flex items-center gap-4 shadow-sm">
+                    <button @click="togglePlay" class="w-8 h-8 flex items-center justify-center border border-border hover:bg-muted transition-colors focus:outline-none focus:ring-1 focus:ring-ring">
+                        <Play v-if="!isPlaying" class="w-4 h-4" />
+                        <Pause v-else class="w-4 h-4" />
+                    </button>
+                    
+                    <div class="flex-1 w-48 md:w-64 flex items-center">
+                        <input 
+                            type="range" 
+                            :min="0" 
+                            :max="radarTimestamps.length - 1" 
+                            v-model.number="currentTimestampIndex"
+                            class="w-full brutal-range"
+                            @input="stopAnimation"
+                        />
+                    </div>
+                    
+                    <div class="text-xs font-mono w-16 text-center tabular-nums">
+                        {{ formattedCurrentTime }}
+                    </div>
+                </div>
+            </div>
         </div>
     </AppLayout>
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, ref, watch } from 'vue';
+import { onMounted, onUnmounted, ref, watch, computed } from 'vue';
 import { Head, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { usePreferences } from '@/Composables/usePreferences';
+import { Play, Pause } from 'lucide-vue-next';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import axios from 'axios';
@@ -29,6 +65,43 @@ const { theme } = usePreferences();
 let map = null;
 let baseLayer = null;
 let radarLayer = null;
+
+const radarTimestamps = ref([]);
+const currentTimestampIndex = ref(0);
+const isPlaying = ref(false);
+let animationInterval = null;
+
+const formattedCurrentTime = computed(() => {
+    if (radarTimestamps.value.length === 0) return '';
+    const time = radarTimestamps.value[currentTimestampIndex.value];
+    const date = new Date(time * 1000);
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+});
+
+const togglePlay = () => {
+    isPlaying.value = !isPlaying.value;
+    if (isPlaying.value) {
+        animationInterval = setInterval(() => {
+            currentTimestampIndex.value = (currentTimestampIndex.value + 1) % radarTimestamps.value.length;
+        }, 1000);
+    } else {
+        clearInterval(animationInterval);
+    }
+};
+
+const stopAnimation = () => {
+    if (isPlaying.value) {
+        isPlaying.value = false;
+        clearInterval(animationInterval);
+    }
+};
+
+watch(currentTimestampIndex, (newIndex) => {
+    if (radarTimestamps.value.length > 0 && radarLayer) {
+        const time = radarTimestamps.value[newIndex];
+        radarLayer.setUrl(`https://tilecache.rainviewer.com/v2/radar/${time}/256/{z}/{x}/{y}/6/1_1.png`);
+    }
+});
 
 // Fix Leaflet marker icons
 delete L.Icon.Default.prototype._getIconUrl;
@@ -53,7 +126,8 @@ const initMap = async () => {
     baseLayer = L.tileLayer(getBaseMapUrl(), {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
         subdomains: 'abcd',
-        maxZoom: 20
+        maxZoom: 20,
+        className: 'brutalist-base-map'
     }).addTo(map);
 
     // Fetch RainViewer past radar timestamps
@@ -62,8 +136,11 @@ const initMap = async () => {
         const radarData = response.data;
         
         if (radarData && radarData.radar && radarData.radar.past && radarData.radar.past.length > 0) {
-            // Get the latest timestamp
-            const latestTime = radarData.radar.past[radarData.radar.past.length - 1].time;
+            // Extract all timestamps
+            radarTimestamps.value = radarData.radar.past.map(item => item.time);
+            currentTimestampIndex.value = radarTimestamps.value.length - 1; // Start at the latest time
+            
+            const latestTime = radarTimestamps.value[currentTimestampIndex.value];
             
             // Add RainViewer coverage mask (shows where radars are actually scanning)
             L.tileLayer('https://tilecache.rainviewer.com/v2/coverage/0/256/{z}/{x}/{y}/0/0_0.png', {
@@ -75,13 +152,14 @@ const initMap = async () => {
             }).addTo(map);
 
             // Add RainViewer radar layer
-            radarLayer = L.tileLayer(`https://tilecache.rainviewer.com/v2/radar/${latestTime}/256/{z}/{x}/{y}/2/1_1.png`, {
+            radarLayer = L.tileLayer(`https://tilecache.rainviewer.com/v2/radar/${latestTime}/256/{z}/{x}/{y}/6/1_1.png`, {
                 tileSize: 256,
-                opacity: 0.85,
+                opacity: 0.9,
                 transparent: true,
-                attribution: '<a href="https://rainviewer.com" target="_blank">rainnviewer.com</a>',
+                attribution: '<a href="https://rainviewer.com" target="_blank">rainviewer.com</a>',
                 zIndex: 10,
-                maxNativeZoom: 7
+                maxNativeZoom: 7,
+                className: 'saturated-radar-layer'
             }).addTo(map);
         }
     } catch (e) {
@@ -118,6 +196,9 @@ onUnmounted(() => {
     if (map) {
         map.remove();
     }
+    if (animationInterval) {
+        clearInterval(animationInterval);
+    }
 });
 
 // Watch for theme changes to update the base map
@@ -132,9 +213,14 @@ watch(theme, () => {
 </script>
 
 <style>
-/* Brutalist grayscale override for the map */
-.grayscale-map {
+/* Brutalist grayscale override for ONLY the base map */
+.brutalist-base-map {
     filter: grayscale(100%) contrast(1.1);
+}
+
+/* Make precipitation colors pop heavily */
+.saturated-radar-layer {
+    filter: saturate(250%) contrast(120%);
 }
 
 .leaflet-popup-content-wrapper, .leaflet-popup-tip {
@@ -147,5 +233,40 @@ watch(theme, () => {
 }
 .leaflet-popup-content-wrapper {
     padding: 0;
+}
+
+/* Brutalist range slider */
+.brutal-range {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+}
+.brutal-range:focus {
+    outline: none;
+}
+.brutal-range::-webkit-slider-runnable-track {
+    background-color: var(--color-border);
+    height: 2px;
+}
+.brutal-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    margin-top: -5px;
+    background-color: var(--color-foreground);
+    height: 12px;
+    width: 12px;
+    border-radius: 0;
+}
+.brutal-range::-moz-range-track {
+    background-color: var(--color-border);
+    height: 2px;
+}
+.brutal-range::-moz-range-thumb {
+    background-color: var(--color-foreground);
+    height: 12px;
+    width: 12px;
+    border: none;
+    border-radius: 0;
 }
 </style>
