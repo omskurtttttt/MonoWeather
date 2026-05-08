@@ -92,18 +92,7 @@
             <header class="hidden lg:flex items-center justify-between border-b border-border px-6 py-3 bg-background">
                 <!-- Search -->
                 <div class="flex-1 max-w-md">
-                    <slot name="search">
-                        <div class="relative">
-                            <Search :size="16" :stroke-width="1.5" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                            <input
-                                id="city-search-input"
-                                type="text"
-                                placeholder="Search city..."
-                                class="w-full bg-background border border-input pl-9 pr-4 py-2 text-xs font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-                                readonly
-                            />
-                        </div>
-                    </slot>
+                    <slot name="search"></slot>
                 </div>
 
                 <!-- Controls -->
