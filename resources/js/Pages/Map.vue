@@ -25,7 +25,7 @@
                 </div>
 
                 <!-- Radar Controls -->
-                <div v-if="radarTimestamps.length > 0" class="absolute bottom-6 left-1/2 -translate-x-1/2 z-[1000] bg-card border border-border p-3 flex items-center gap-4 shadow-sm">
+                <div v-if="radarFrames.length > 0" class="absolute bottom-6 left-1/2 -translate-x-1/2 z-[1000] bg-card border border-border p-3 flex items-center gap-4 shadow-sm">
                     <button @click="togglePlay" class="w-8 h-8 flex items-center justify-center border border-border hover:bg-muted transition-colors focus:outline-none focus:ring-1 focus:ring-ring">
                         <Play v-if="!isPlaying" class="w-4 h-4" />
                         <Pause v-else class="w-4 h-4" />
@@ -35,7 +35,7 @@
                         <input 
                             type="range" 
                             :min="0" 
-                            :max="radarTimestamps.length - 1" 
+                            :max="radarFrames.length - 1" 
                             v-model.number="currentTimestampIndex"
                             class="w-full brutal-range"
                             @input="stopAnimation"
@@ -66,14 +66,14 @@ let map = null;
 let baseLayer = null;
 let radarLayer = null;
 
-const radarTimestamps = ref([]);
+const radarFrames = ref([]);
 const currentTimestampIndex = ref(0);
 const isPlaying = ref(false);
 let animationInterval = null;
 
 const formattedCurrentTime = computed(() => {
-    if (radarTimestamps.value.length === 0) return '';
-    const time = radarTimestamps.value[currentTimestampIndex.value];
+    if (radarFrames.value.length === 0) return '';
+    const time = radarFrames.value[currentTimestampIndex.value].time;
     const date = new Date(time * 1000);
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 });
@@ -82,7 +82,7 @@ const togglePlay = () => {
     isPlaying.value = !isPlaying.value;
     if (isPlaying.value) {
         animationInterval = setInterval(() => {
-            currentTimestampIndex.value = (currentTimestampIndex.value + 1) % radarTimestamps.value.length;
+            currentTimestampIndex.value = (currentTimestampIndex.value + 1) % radarFrames.value.length;
         }, 1000);
     } else {
         clearInterval(animationInterval);
@@ -97,9 +97,9 @@ const stopAnimation = () => {
 };
 
 watch(currentTimestampIndex, (newIndex) => {
-    if (radarTimestamps.value.length > 0 && radarLayer) {
-        const time = radarTimestamps.value[newIndex];
-        radarLayer.setUrl(`https://tilecache.rainviewer.com/v2/radar/${time}/256/{z}/{x}/{y}/6/1_1.png`);
+    if (radarFrames.value.length > 0 && radarLayer) {
+        const frame = radarFrames.value[newIndex];
+        radarLayer.setUrl(`https://tilecache.rainviewer.com${frame.path}/256/{z}/{x}/{y}/6/1_1.png`);
     }
 });
 
@@ -136,11 +136,11 @@ const initMap = async () => {
         const radarData = response.data;
         
         if (radarData && radarData.radar && radarData.radar.past && radarData.radar.past.length > 0) {
-            // Extract all timestamps
-            radarTimestamps.value = radarData.radar.past.map(item => item.time);
-            currentTimestampIndex.value = radarTimestamps.value.length - 1; // Start at the latest time
+            // Extract all frames
+            radarFrames.value = radarData.radar.past;
+            currentTimestampIndex.value = radarFrames.value.length - 1; // Start at the latest time
             
-            const latestTime = radarTimestamps.value[currentTimestampIndex.value];
+            const latestFrame = radarFrames.value[currentTimestampIndex.value];
             
             // Add RainViewer coverage mask (shows where radars are actually scanning)
             L.tileLayer('https://tilecache.rainviewer.com/v2/coverage/0/256/{z}/{x}/{y}/0/0_0.png', {
@@ -152,7 +152,7 @@ const initMap = async () => {
             }).addTo(map);
 
             // Add RainViewer radar layer
-            radarLayer = L.tileLayer(`https://tilecache.rainviewer.com/v2/radar/${latestTime}/256/{z}/{x}/{y}/6/1_1.png`, {
+            radarLayer = L.tileLayer(`https://tilecache.rainviewer.com${latestFrame.path}/256/{z}/{x}/{y}/6/1_1.png`, {
                 tileSize: 256,
                 opacity: 0.9,
                 transparent: true,
@@ -218,9 +218,9 @@ watch(theme, () => {
     filter: grayscale(100%) contrast(1.1);
 }
 
-/* Make precipitation colors pop heavily */
+/* Make precipitation colors pop heavily and add glow */
 .saturated-radar-layer {
-    filter: saturate(250%) contrast(120%);
+    filter: saturate(250%) contrast(120%) drop-shadow(0 0 6px rgba(0, 150, 255, 0.6));
 }
 
 .leaflet-popup-content-wrapper, .leaflet-popup-tip {
