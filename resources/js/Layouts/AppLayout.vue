@@ -1,31 +1,38 @@
 <template>
     <div class="min-h-screen flex flex-col lg:flex-row">
         <!-- Mobile Header -->
-        <header class="lg:hidden flex items-center justify-between border-b border-border px-4 py-3 bg-background">
-            <button
-                id="mobile-menu-toggle"
-                @click="sidebarOpen = !sidebarOpen"
-                class="p-2 hover:bg-muted transition-colors"
-            >
-                <Menu :size="20" :stroke-width="1.5" />
-            </button>
-            <span class="text-sm font-semibold tracking-tight uppercase">MonoWeather</span>
-            <div class="flex items-center gap-2">
+        <header class="lg:hidden flex flex-col border-b border-border bg-background">
+            <div class="flex items-center justify-between px-4 py-3">
                 <button
-                    id="mobile-unit-toggle"
-                    @click="toggleTempUnit"
-                    class="px-2 py-1 text-xs border border-border hover:bg-muted transition-colors"
-                >
-                    {{ tempUnit === 'celsius' ? '°C' : '°F' }}
-                </button>
-                <button
-                    id="mobile-theme-toggle"
-                    @click="toggleTheme"
+                    id="mobile-menu-toggle"
+                    @click="sidebarOpen = !sidebarOpen"
                     class="p-2 hover:bg-muted transition-colors"
                 >
-                    <Sun v-if="theme === 'dark'" :size="18" :stroke-width="1.5" />
-                    <Moon v-else :size="18" :stroke-width="1.5" />
+                    <Menu :size="20" :stroke-width="1.5" />
                 </button>
+                <span class="text-sm font-semibold tracking-tight uppercase">MonoWeather</span>
+                <div class="flex items-center gap-2">
+                    <button
+                        id="mobile-unit-toggle"
+                        @click="toggleTempUnit"
+                        class="px-2 py-1 text-xs border border-border hover:bg-muted transition-colors font-mono"
+                    >
+                        {{ tempUnit === 'celsius' ? '°C' : '°F' }}
+                    </button>
+                    <button
+                        id="mobile-theme-toggle"
+                        @click="toggleTheme"
+                        class="p-2 border border-border hover:bg-muted transition-colors"
+                    >
+                        <Sun v-if="theme === 'dark'" :size="16" :stroke-width="1.5" />
+                        <Moon v-else :size="16" :stroke-width="1.5" />
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Mobile Search Box -->
+            <div class="px-4 pb-3 w-full border-t border-border pt-3" v-if="$slots.search">
+                <slot name="search"></slot>
             </div>
         </header>
 
