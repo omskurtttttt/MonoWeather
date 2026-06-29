@@ -1,58 +1,83 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# MonoWeather
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+MonoWeather is a high-performance weather dashboard built with **Laravel 13**, **Inertia.js v2**, and **Vue 3**, styled with a striking monochromatic **brutalist aesthetic**. 
 
-## About Laravel
+It provides real-time weather forecasts, interactive precipitation radar maps, customizable units, and secure account bookmarks—all under a clean, flat, high-contrast user interface with zero rounded corners or dropshadows.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Key Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- **Brutalist Monochromatic Aesthetic**: Zero border-radius (`0rem`), visible grid lines, custom monospace typography (`Geist Mono`), and custom high-contrast styling with native system theme synchronization.
+- **Interactive Rain Radar Map**: A live global precipitation map powered by Leaflet, styled in grayscale with custom-saturated RainViewer radar overlays and playback animations.
+- **Geocoding & Global Search**: Autocomplete city search powered by the Open-Meteo Geocoding API.
+- **Developer-Grade Caching**: Reduces API rate-limit concerns by caching weather data queries for 15 minutes, and geocoding city search results for 24 hours.
+- **Saved Bookmarks**: Registered users can save up to 10 favorite locations, automatically synchronizing their dashboards across multiple devices.
+- **Preference Configurations**: Customizable measurement preferences:
+  - **Temperature**: Celsius (°C) or Fahrenheit (°F)
+  - **Wind Speed**: km/h, mph, or knots
+  - **Precipitation**: Millimeters (mm) or Inches (in)
+  - **Time Format**: 12-hour or 24-hour clock
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Tech Stack
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Backend**: PHP 8.3+, Laravel 13, SQLite
+- **Frontend**: Vue 3 (Composition API), Inertia.js, Tailwind CSS 4, Vite
+- **Integrations**: Open-Meteo API, RainViewer API, Leaflet Maps, Lucide Icons
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## Agentic Development
+## Installation & Setup
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+MonoWeather includes automated scripts in `composer.json` to make setup and development quick and easy.
+
+### Prerequisites
+
+Make sure you have the following installed on your machine:
+- PHP 8.3 or higher
+- Composer
+- Node.js & NPM
+- SQLite (built-in support)
+
+### 1. Project Setup
+
+Clone the repository and run the automated setup command. This script will install PHP and JS packages, copy your environment settings, generate an application key, run database migrations, and bundle client assets.
 
 ```bash
-composer require laravel/boost --dev
+# Clone the repository
+git clone https://github.com/omskurtttttt/MonoWeather.git
+cd MonoWeather
 
-php artisan boost:install
+# Run the automated setup script
+composer setup
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 2. Start the Development Environment
 
-## Contributing
+MonoWeather uses a concurrent development server script to spin up the PHP web server, queue listener (for background tasks), log viewer, and Vite development server in a single terminal.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer dev
+```
 
-## Code of Conduct
+Your app will be available at `http://localhost:8000`.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## Project Structure
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+- `app/Services/`: Contains the integration logic for OpenMeteo geocoding and caching controllers.
+- `app/Http/Controllers/`: Handles route endpoints, search APIs, and profile preference serialization.
+- `resources/js/Pages/`: Vue components for application routes (`Welcome`, `Dashboard`, `Map`, `Settings`, `SavedLocations`).
+- `resources/js/Components/`: Modular UI widgets (Forecast Cards, Search Autocomplete, Radar Controls).
+- `resources/js/Composables/`: State management utilities (`usePreferences` for theme, unit, and clock reactivity).
+- `resources/js/Utils/`: Weather WMO code mapping tables and unit conversion helper classes.
+- `resources/css/app.css`: Core brutalist layout declarations and dark-mode root variable values.
+
+---
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-source software licensed under the [MIT license](https://opensource.org/licenses/MIT).
