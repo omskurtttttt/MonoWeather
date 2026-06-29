@@ -40,7 +40,7 @@
                         class="border border-border bg-card hover:bg-muted transition-colors group relative flex flex-col"
                     >
                         <Link 
-                            :href="`/?city=${encodeURIComponent(location.city_name)}&country=${encodeURIComponent(location.country)}&lat=${location.latitude}&lon=${location.longitude}`"
+                            :href="`/dashboard?city=${encodeURIComponent(location.city_name)}&country=${encodeURIComponent(location.country)}&lat=${location.latitude}&lon=${location.longitude}`"
                             class="p-4 flex-1"
                         >
                             <h3 class="text-lg font-semibold tracking-tight truncate">{{ location.city_name }}</h3>

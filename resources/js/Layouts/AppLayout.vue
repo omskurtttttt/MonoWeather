@@ -161,9 +161,9 @@ const currentPath = typeof window !== 'undefined' ? window.location.pathname : '
 const navItems = computed(() => [
     {
         name: 'Dashboard',
-        href: '/',
+        href: '/dashboard',
         icon: markRaw(LayoutDashboard),
-        active: currentPath === '/' || currentPath.startsWith('/weather'),
+        active: currentPath === '/dashboard' || currentPath.startsWith('/weather'),
         disabled: false,
     },
     {

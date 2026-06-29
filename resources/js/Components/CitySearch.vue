@@ -124,7 +124,7 @@ const selectResult = (result) => {
         ? `${result.name}, ${result.admin1}` 
         : result.name;
 
-    router.get('/', {
+    router.get('/dashboard', {
         city: cityLabel,
         country: result.country,
         lat: result.latitude,
