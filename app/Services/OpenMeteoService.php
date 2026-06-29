@@ -27,12 +27,14 @@ class OpenMeteoService
         }
 
         try {
-            $response = Http::timeout(10)->get(self::GEOCODING_URL, [
-                'name' => trim($query),
-                'count' => $count,
-                'language' => 'en',
-                'format' => 'json',
-            ]);
+            $response = Http::timeout(10)
+                ->when(app()->environment('local'), fn ($h) => $h->withoutVerifying())
+                ->get(self::GEOCODING_URL, [
+                    'name' => trim($query),
+                    'count' => $count,
+                    'language' => 'en',
+                    'format' => 'json',
+                ]);
 
             if ($response->failed()) {
                 Log::warning('Open-Meteo Geocoding API request failed', [
@@ -76,10 +78,12 @@ class OpenMeteoService
     public function getWeather(float $latitude, float $longitude, string $timezone = 'auto'): ?array
     {
         try {
-            $response = Http::timeout(15)->get(self::WEATHER_URL, [
-                'latitude' => $latitude,
-                'longitude' => $longitude,
-                'timezone' => $timezone,
+            $response = Http::timeout(15)
+                ->when(app()->environment('local'), fn ($h) => $h->withoutVerifying())
+                ->get(self::WEATHER_URL, [
+                    'latitude' => $latitude,
+                    'longitude' => $longitude,
+                    'timezone' => $timezone,
 
                 // Current weather parameters
                 'current' => implode(',', [
