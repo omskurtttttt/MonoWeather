@@ -24,3 +24,6 @@ Thumbs.db
 # Project spec files (do not commit)
 gemini.md
 brandGuidelines.md
+
+# PHPUnit cache
+.phpunit.result.cache
