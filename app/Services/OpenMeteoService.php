@@ -90,6 +90,8 @@ class OpenMeteoService
                     'temperature_2m',
                     'relative_humidity_2m',
                     'apparent_temperature',
+                    'dew_point_2m',
+                    'visibility',
                     'is_day',
                     'precipitation',
                     'weather_code',
@@ -165,6 +167,8 @@ class OpenMeteoService
             'current' => [
                 'temperature' => $current['temperature_2m'] ?? null,
                 'apparent_temperature' => $current['apparent_temperature'] ?? null,
+                'dew_point' => $current['dew_point_2m'] ?? null,
+                'visibility' => $current['visibility'] ?? null,
                 'humidity' => $current['relative_humidity_2m'] ?? null,
                 'precipitation' => $current['precipitation'] ?? 0,
                 'weather_code' => $current['weather_code'] ?? 0,

@@ -77,12 +77,12 @@
                     />
                     <AirMoistureCard 
                         :humidity="weather.current.humidity"
-                        :dew-point="weather.current.apparent_temperature" 
+                        :dew-point="weather.current.dew_point" 
                         :pressure="weather.current.pressure"
                     />
                     <PrecipitationCard 
                         :precipitation="weather.current.precipitation"
-                        :visibility="weather.daily.wind_speed_max?.[0]"
+                        :visibility="weather.current.visibility"
                     />
                 </div>
             </template>
