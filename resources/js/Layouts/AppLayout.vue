@@ -132,7 +132,7 @@
 
 <script setup>
 import { ref, computed, onMounted, markRaw } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import {
     Menu,
     Search,
@@ -156,38 +156,42 @@ onMounted(() => {
 });
 
 // --- Navigation ---
-const currentPath = typeof window !== 'undefined' ? window.location.pathname : '/';
+const page = usePage();
 
-const navItems = computed(() => [
-    {
-        name: 'Dashboard',
-        href: '/dashboard',
-        icon: markRaw(LayoutDashboard),
-        active: currentPath === '/dashboard' || currentPath.startsWith('/weather'),
-        disabled: false,
-    },
-    {
-        name: 'Saved Locations',
-        href: '/saved-locations',
-        icon: markRaw(MapPin),
-        active: currentPath === '/saved-locations',
-        disabled: false,
-    },
-    {
-        name: 'Maps',
-        href: '/map',
-        icon: markRaw(MapIcon),
-        active: currentPath === '/map',
-        disabled: false,
-    },
-    {
-        name: 'Settings',
-        href: '/settings',
-        icon: markRaw(Settings),
-        active: currentPath === '/settings',
-        disabled: false,
-    },
-]);
+const navItems = computed(() => {
+    const pathname = page.url.split('?')[0];
+    
+    return [
+        {
+            name: 'Dashboard',
+            href: '/dashboard',
+            icon: markRaw(LayoutDashboard),
+            active: pathname === '/dashboard' || pathname.startsWith('/weather'),
+            disabled: false,
+        },
+        {
+            name: 'Saved Locations',
+            href: '/saved-locations',
+            icon: markRaw(MapPin),
+            active: pathname === '/saved-locations',
+            disabled: false,
+        },
+        {
+            name: 'Maps',
+            href: '/map',
+            icon: markRaw(MapIcon),
+            active: pathname === '/map',
+            disabled: false,
+        },
+        {
+            name: 'Settings',
+            href: '/settings',
+            icon: markRaw(Settings),
+            active: pathname === '/settings',
+            disabled: false,
+        },
+    ];
+});
 </script>
 
 <style scoped>
