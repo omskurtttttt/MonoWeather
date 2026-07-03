@@ -115,7 +115,9 @@ const selectedCity = computed(() => previewCities[selectedCityIndex.value]);
 </script>
 
 <template>
-    <Head title="Welcome to MonoWeather" />
+    <Head title="Welcome to MonoWeather">
+        <meta name="description" content="MonoWeather is a high-performance, minimalist weather dashboard built with Laravel, Inertia.js, and Vue 3, featuring a monochromatic brutalist design." />
+    </Head>
     
     <div class="min-h-screen bg-background text-foreground flex flex-col font-mono selection:bg-foreground selection:text-background text-xs">
         <!-- Top Nav Bar -->

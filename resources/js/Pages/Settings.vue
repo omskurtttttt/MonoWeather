@@ -1,6 +1,8 @@
 <template>
     <AppLayout>
-        <Head title="Settings" />
+        <Head title="Settings">
+            <meta name="description" content="Configure your MonoWeather preferences, including themes, temperature scales, wind speed units, and clock formats." />
+        </Head>
 
         <div class="max-w-2xl mx-auto space-y-6">
             <!-- Page Header -->

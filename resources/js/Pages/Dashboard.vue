@@ -3,7 +3,9 @@
         <template #search>
             <CitySearch />
         </template>
-        <Head title="Dashboard" />
+        <Head title="Dashboard">
+            <meta name="description" content="View real-time weather conditions, hourly forecasts, and 7-day reports on your minimalist MonoWeather dashboard." />
+        </Head>
 
         <div class="space-y-6">
             <!-- Page Header -->

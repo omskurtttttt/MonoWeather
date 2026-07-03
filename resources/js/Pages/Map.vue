@@ -1,6 +1,8 @@
 <template>
     <AppLayout>
-        <Head title="Weather Map" />
+        <Head title="Weather Map">
+            <meta name="description" content="Explore live precipitation maps and watch rain timelines with the MonoWeather interactive weather radar." />
+        </Head>
 
         <div class="h-[calc(100vh-6rem)] flex flex-col border border-border bg-card">
             <div class="px-6 py-4 border-b border-border flex items-center justify-between">

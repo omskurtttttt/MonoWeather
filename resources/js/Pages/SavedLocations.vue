@@ -1,6 +1,8 @@
 <template>
     <AppLayout>
-        <Head title="Saved Locations" />
+        <Head title="Saved Locations">
+            <meta name="description" content="Manage your favorite cities and bookmarked locations for quick weather monitoring." />
+        </Head>
 
         <div class="max-w-4xl mx-auto space-y-6">
             <!-- Page Header -->
