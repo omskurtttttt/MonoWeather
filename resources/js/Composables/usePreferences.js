@@ -1,5 +1,5 @@
 import { ref, watch } from 'vue';
-import { router, usePage } from '@inertiajs/vue3';
+import { router } from '@inertiajs/vue3';
 
 const theme = ref('system');
 const tempUnit = ref('celsius');
@@ -8,28 +8,68 @@ const precipUnit = ref('mm');
 const timeFormat = ref('24h');
 const isInitialized = ref(false);
 
-export function usePreferences() {
-    const syncToDatabase = () => {
-        const page = usePage();
-        if (page.props.auth?.user) {
-            router.patch(route('profile.preferences'), {
-                theme: theme.value,
-                tempUnit: tempUnit.value,
-                windUnit: windUnit.value,
-                precipUnit: precipUnit.value,
-                timeFormat: timeFormat.value,
-            }, {
-                preserveScroll: true,
-                preserveState: true,
-            });
-        }
-    };
+const applyTheme = (newTheme) => {
+    if (typeof window === 'undefined') return;
+    
+    let isDark = false;
+    if (newTheme === 'system') {
+        isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    } else {
+        isDark = newTheme === 'dark';
+    }
 
+    document.documentElement.classList.toggle('dark', isDark);
+};
+
+const syncToDatabase = () => {
+    if (typeof window === 'undefined') return;
+    const user = router.page?.props?.auth?.user;
+    if (user) {
+        router.patch(route('profile.preferences'), {
+            theme: theme.value,
+            tempUnit: tempUnit.value,
+            windUnit: windUnit.value,
+            precipUnit: precipUnit.value,
+            timeFormat: timeFormat.value,
+        }, {
+            preserveScroll: true,
+            preserveState: true,
+        });
+    }
+};
+
+// Watchers registered once at module scope to prevent duplicate mount watchers
+watch(theme, (newVal) => {
+    localStorage.setItem('monoweather-theme', newVal);
+    applyTheme(newVal);
+    if (isInitialized.value) syncToDatabase();
+});
+
+watch(tempUnit, (newVal) => {
+    localStorage.setItem('monoweather-unit', newVal);
+    if (isInitialized.value) syncToDatabase();
+});
+
+watch(windUnit, (newVal) => {
+    localStorage.setItem('monoweather-wind', newVal);
+    if (isInitialized.value) syncToDatabase();
+});
+
+watch(precipUnit, (newVal) => {
+    localStorage.setItem('monoweather-precip', newVal);
+    if (isInitialized.value) syncToDatabase();
+});
+
+watch(timeFormat, (newVal) => {
+    localStorage.setItem('monoweather-time', newVal);
+    if (isInitialized.value) syncToDatabase();
+});
+
+export function usePreferences() {
     const initialize = () => {
         if (isInitialized.value || typeof window === 'undefined') return;
 
-        const page = usePage();
-        const userPrefs = page.props.auth?.user?.preferences;
+        const userPrefs = router.page?.props?.auth?.user?.preferences;
 
         if (userPrefs) {
             // Load from database if user is logged in
@@ -56,46 +96,6 @@ export function usePreferences() {
         applyTheme(theme.value);
         isInitialized.value = true;
     };
-
-    const applyTheme = (newTheme) => {
-        if (typeof window === 'undefined') return;
-        
-        let isDark = false;
-        if (newTheme === 'system') {
-            isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        } else {
-            isDark = newTheme === 'dark';
-        }
-
-        document.documentElement.classList.toggle('dark', isDark);
-    };
-
-    // Watchers to update localStorage and apply changes
-    watch(theme, (newVal) => {
-        localStorage.setItem('monoweather-theme', newVal);
-        applyTheme(newVal);
-        if (isInitialized.value) syncToDatabase();
-    });
-
-    watch(tempUnit, (newVal) => {
-        localStorage.setItem('monoweather-unit', newVal);
-        if (isInitialized.value) syncToDatabase();
-    });
-
-    watch(windUnit, (newVal) => {
-        localStorage.setItem('monoweather-wind', newVal);
-        if (isInitialized.value) syncToDatabase();
-    });
-
-    watch(precipUnit, (newVal) => {
-        localStorage.setItem('monoweather-precip', newVal);
-        if (isInitialized.value) syncToDatabase();
-    });
-
-    watch(timeFormat, (newVal) => {
-        localStorage.setItem('monoweather-time', newVal);
-        if (isInitialized.value) syncToDatabase();
-    });
 
     // Helper to toggle theme cyclically or specific to light/dark if needed by AppLayout
     const cycleTheme = () => {
