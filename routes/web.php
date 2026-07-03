@@ -28,8 +28,9 @@ Route::get('/map', function () {
     return Inertia::render('Map');
 })->name('map');
 
-// City search API (JSON endpoint for autocomplete)
-Route::get('/api/search', [SearchController::class, 'search'])->name('search');
+Route::get('/api/search', [SearchController::class, 'search'])
+    ->middleware('throttle:30,1')
+    ->name('search');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
