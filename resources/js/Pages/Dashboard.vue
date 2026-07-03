@@ -169,16 +169,18 @@ const toggleSaveLocation = async () => {
     }
 };
 
+let unsubscribeStart = null;
+let unsubscribeFinish = null;
+
 onMounted(() => {
-    router.on('start', startLoading);
-    router.on('finish', stopLoading);
+    unsubscribeStart = router.on('start', startLoading);
+    unsubscribeFinish = router.on('finish', stopLoading);
     fetchSavedLocations();
 });
 
 onUnmounted(() => {
-    // Clean up Inertia event listeners isn't strictly necessary with Inertia 1.0 depending on usage,
-    // but good practice. router.on returns an unregister function we could use, but here we just leave it for simplicity
-    // or we can remove the listeners properly.
+    if (unsubscribeStart) unsubscribeStart();
+    if (unsubscribeFinish) unsubscribeFinish();
 });
 
 const reloadPage = () => {
