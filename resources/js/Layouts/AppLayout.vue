@@ -6,7 +6,10 @@
                 <button
                     id="mobile-menu-toggle"
                     @click="sidebarOpen = !sidebarOpen"
-                    class="p-2 hover:bg-muted transition-colors"
+                    class="p-2 hover:bg-muted transition-colors cursor-pointer"
+                    aria-label="Toggle navigation menu"
+                    :aria-expanded="sidebarOpen.toString()"
+                    aria-controls="mobile-sidebar"
                 >
                     <Menu :size="20" :stroke-width="1.5" />
                 </button>
@@ -15,14 +18,16 @@
                     <button
                         id="mobile-unit-toggle"
                         @click="toggleTempUnit"
-                        class="px-2 py-1 text-xs border border-border hover:bg-muted transition-colors font-mono"
+                        class="px-2 py-1 text-xs border border-border hover:bg-muted transition-colors font-mono cursor-pointer"
+                        :aria-label="tempUnit === 'celsius' ? 'Switch to Fahrenheit' : 'Switch to Celsius'"
                     >
                         {{ tempUnit === 'celsius' ? '°C' : '°F' }}
                     </button>
                     <button
                         id="mobile-theme-toggle"
                         @click="toggleTheme"
-                        class="p-2 border border-border hover:bg-muted transition-colors"
+                        class="p-2 border border-border hover:bg-muted transition-colors cursor-pointer"
+                        :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
                     >
                         <Sun v-if="theme === 'dark'" :size="16" :stroke-width="1.5" />
                         <Moon v-else :size="16" :stroke-width="1.5" />
@@ -47,6 +52,8 @@
 
         <!-- Sidebar -->
         <aside
+            id="mobile-sidebar"
+            aria-label="Sidebar Navigation"
             :class="[
                 'fixed top-0 left-0 z-50 h-full w-56 border-r border-border bg-sidebar text-sidebar-foreground flex flex-col transition-transform duration-200 ease-in-out',
                 'lg:static lg:translate-x-0',
@@ -107,14 +114,16 @@
                     <button
                         id="unit-toggle"
                         @click="toggleTempUnit"
-                        class="px-3 py-1.5 text-xs border border-border hover:bg-muted transition-colors font-mono"
+                        class="px-3 py-1.5 text-xs border border-border hover:bg-muted transition-colors font-mono cursor-pointer"
+                        :aria-label="tempUnit === 'celsius' ? 'Switch to Fahrenheit' : 'Switch to Celsius'"
                     >
                         {{ tempUnit === 'celsius' ? '°C' : '°F' }}
                     </button>
                     <button
                         id="theme-toggle"
                         @click="toggleTheme"
-                        class="p-2 border border-border hover:bg-muted transition-colors"
+                        class="p-2 border border-border hover:bg-muted transition-colors cursor-pointer"
+                        :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
                     >
                         <Sun v-if="theme === 'dark'" :size="16" :stroke-width="1.5" />
                         <Moon v-else :size="16" :stroke-width="1.5" />

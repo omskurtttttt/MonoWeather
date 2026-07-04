@@ -1,7 +1,12 @@
 <template>
     <div class="md:col-span-2 xl:col-span-3 border border-border bg-card p-6">
         <p class="text-xs text-muted-foreground uppercase tracking-widest mb-4">Hourly Forecast</p>
-        <div class="flex gap-4 overflow-x-auto pb-4 custom-scrollbar">
+        <div 
+            class="flex gap-4 overflow-x-auto pb-4 custom-scrollbar focus:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+            tabindex="0"
+            role="region"
+            aria-label="Hourly weather forecast timeline"
+        >
             <div
                 v-for="(hour, index) in hourlyData"
                 :key="index"
