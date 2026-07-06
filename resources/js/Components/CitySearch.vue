@@ -131,7 +131,7 @@ const selectResult = (result) => {
         lon: result.longitude,
         timezone: result.timezone
     }, {
-        preserveState: true,
+        preserveState: false,
         preserveScroll: true
     });
 };
