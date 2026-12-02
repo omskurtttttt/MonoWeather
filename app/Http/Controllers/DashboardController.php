@@ -34,36 +34,28 @@ class DashboardController extends Controller
      */
     public function index(Request $request): Response
     {
+        $hasCoordinates = $request->hasAny(['lat', 'lon']);
         $city = $request->input('city', self::DEFAULT_CITY);
         $country = $request->input('country', self::DEFAULT_COUNTRY);
         $latitude = (float) $request->input('lat', self::DEFAULT_LAT);
         $longitude = (float) $request->input('lon', self::DEFAULT_LON);
-        $timezone = $request->input('timezone', self::DEFAULT_TIMEZONE);
+        $timezone = $request->filled('timezone')
+            ? (string) $request->input('timezone')
+            : ($hasCoordinates ? 'auto' : self::DEFAULT_TIMEZONE);
 
         // Fetch weather data (cached for 15 minutes)
         $weather = $this->weatherCache->getCachedWeather($latitude, $longitude, $timezone);
-
-        // Handle API failure gracefully
-        if ($weather === null) {
-            return Inertia::render('Dashboard', [
-                'city' => $city,
-                'country' => $country,
-                'latitude' => $latitude,
-                'longitude' => $longitude,
-                'timezone' => $timezone,
-                'weather' => null,
-                'error' => 'Unable to fetch weather data. Please try again later.',
-            ]);
-        }
 
         return Inertia::render('Dashboard', [
             'city' => $city,
             'country' => $country,
             'latitude' => $latitude,
             'longitude' => $longitude,
-            'timezone' => $timezone,
+            'timezone' => $weather['timezone'] ?? $timezone,
             'weather' => $weather,
-            'error' => null,
+            'error' => $weather === null
+                ? 'Unable to fetch weather data. Please try again later.'
+                : null,
         ]);
     }
 }

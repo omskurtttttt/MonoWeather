@@ -52,16 +52,41 @@ class WeatherCacheService
      */
     public function getCachedWeather(float $latitude, float $longitude, string $timezone = 'auto'): ?array
     {
-        // Round to 2 decimal places for cache key consistency
-        $lat = round($latitude, 2);
-        $lon = round($longitude, 2);
-        $cacheKey = "weather:{$lat},{$lon}";
+        $cacheKey = $this->weatherCacheKey($latitude, $longitude, $timezone);
 
         return $this->rememberNonNull(
             $cacheKey,
             self::CACHE_TTL,
             fn () => $this->openMeteo->getWeather($latitude, $longitude, $timezone)
         );
+    }
+
+    /**
+     * Force-refresh weather data (bypass cache).
+     *
+     * @param  float   $latitude
+     * @param  float   $longitude
+     * @param  string  $timezone
+     * @return array|null
+     */
+    public function refreshWeather(float $latitude, float $longitude, string $timezone = 'auto'): ?array
+    {
+        Cache::forget($this->weatherCacheKey($latitude, $longitude, $timezone));
+
+        return $this->getCachedWeather($latitude, $longitude, $timezone);
+    }
+
+    /**
+     * Build a consistent, timezone-scoped cache key for weather queries.
+     */
+    private function weatherCacheKey(float $latitude, float $longitude, string $timezone): string
+    {
+        // Round to 2 decimal places for cache key consistency
+        $lat = round($latitude, 2);
+        $lon = round($longitude, 2);
+        $normalizedTimezone = strtolower(trim($timezone)) ?: 'auto';
+
+        return "weather:{$lat},{$lon}:" . md5($normalizedTimezone);
     }
 
     /**
@@ -80,24 +105,5 @@ class WeatherCacheService
         }
 
         return $value;
-    }
-
-    /**
-     * Force-refresh weather data (bypass cache).
-     *
-     * @param  float   $latitude
-     * @param  float   $longitude
-     * @param  string  $timezone
-     * @return array|null
-     */
-    public function refreshWeather(float $latitude, float $longitude, string $timezone = 'auto'): ?array
-    {
-        $lat = round($latitude, 2);
-        $lon = round($longitude, 2);
-        $cacheKey = "weather:{$lat},{$lon}";
-
-        Cache::forget($cacheKey);
-
-        return $this->getCachedWeather($latitude, $longitude, $timezone);
     }
 }
