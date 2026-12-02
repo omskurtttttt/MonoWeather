@@ -29,11 +29,17 @@ class WeatherCacheService
     public function getCachedCities(string $query): array
     {
         $normalizedQuery = strtolower(trim($query));
+        if (strlen($normalizedQuery) < 2) {
+            return [];
+        }
+
         $cacheKey = 'geocoding:' . md5($normalizedQuery);
 
-        return Cache::remember($cacheKey, self::GEOCODING_CACHE_TTL, function () use ($normalizedQuery) {
-            return $this->openMeteo->searchCities($normalizedQuery);
-        });
+        return $this->rememberNonNull(
+            $cacheKey,
+            self::GEOCODING_CACHE_TTL,
+            fn () => $this->openMeteo->searchCities($normalizedQuery)
+        ) ?? [];
     }
 
     /**
@@ -51,9 +57,29 @@ class WeatherCacheService
         $lon = round($longitude, 2);
         $cacheKey = "weather:{$lat},{$lon}";
 
-        return Cache::remember($cacheKey, self::CACHE_TTL, function () use ($latitude, $longitude, $timezone) {
-            return $this->openMeteo->getWeather($latitude, $longitude, $timezone);
-        });
+        return $this->rememberNonNull(
+            $cacheKey,
+            self::CACHE_TTL,
+            fn () => $this->openMeteo->getWeather($latitude, $longitude, $timezone)
+        );
+    }
+
+    /**
+     * Cache a computed value only when it is not null (avoids caching transient API failures).
+     */
+    private function rememberNonNull(string $key, int $ttl, callable $callback): mixed
+    {
+        $cached = Cache::get($key);
+        if ($cached !== null) {
+            return $cached;
+        }
+
+        $value = $callback();
+        if ($value !== null) {
+            Cache::put($key, $value, $ttl);
+        }
+
+        return $value;
     }
 
     /**

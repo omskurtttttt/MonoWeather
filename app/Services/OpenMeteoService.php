@@ -18,9 +18,9 @@ class OpenMeteoService
      *
      * @param  string  $query  The city name to search for.
      * @param  int     $count  Maximum number of results.
-     * @return array   Array of city results, each containing: id, name, latitude, longitude, country, timezone, admin1 (state/region).
+     * @return array|null   Array of city results, or null on request failure.
      */
-    public function searchCities(string $query, int $count = 8): array
+    public function searchCities(string $query, int $count = 8): ?array
     {
         if (strlen(trim($query)) < 2) {
             return [];
@@ -41,7 +41,7 @@ class OpenMeteoService
                     'query' => $query,
                     'status' => $response->status(),
                 ]);
-                return [];
+                return null;
             }
 
             $data = $response->json();
@@ -63,7 +63,7 @@ class OpenMeteoService
                 'query' => $query,
                 'error' => $e->getMessage(),
             ]);
-            return [];
+            return null;
         }
     }
 
