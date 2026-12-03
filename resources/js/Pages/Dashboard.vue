@@ -188,6 +188,7 @@ const toggleSaveLocation = async () => {
                 country: props.country,
                 latitude: props.latitude,
                 longitude: props.longitude,
+                timezone: props.timezone && props.timezone !== 'auto' ? props.timezone : null,
             });
         }
         await fetchSavedLocations();

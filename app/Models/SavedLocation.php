@@ -12,8 +12,17 @@ class SavedLocation extends Model
         'country',
         'latitude',
         'longitude',
+        'timezone',
         'order',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'latitude' => 'float',
+            'longitude' => 'float',
+        ];
+    }
 
     public function user()
     {
