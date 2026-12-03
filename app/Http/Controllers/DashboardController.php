@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Services\WeatherCacheService;
+use DateTimeZone;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -34,14 +36,43 @@ class DashboardController extends Controller
      */
     public function index(Request $request): Response
     {
-        $hasCoordinates = $request->hasAny(['lat', 'lon']);
-        $city = $request->input('city', self::DEFAULT_CITY);
-        $country = $request->input('country', self::DEFAULT_COUNTRY);
-        $latitude = (float) $request->input('lat', self::DEFAULT_LAT);
-        $longitude = (float) $request->input('lon', self::DEFAULT_LON);
-        $timezone = $request->filled('timezone')
-            ? (string) $request->input('timezone')
-            : ($hasCoordinates ? 'auto' : self::DEFAULT_TIMEZONE);
+        $validator = Validator::make($request->query(), [
+            'city' => ['nullable', 'string', 'max:255'],
+            'country' => ['nullable', 'string', 'max:255'],
+            'lat' => ['nullable', 'required_with:lon', 'numeric', 'between:-90,90'],
+            'lon' => ['nullable', 'required_with:lat', 'numeric', 'between:-180,180'],
+            'timezone' => [
+                'nullable',
+                'string',
+                'max:64',
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value !== 'auto' && ! in_array($value, DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true)) {
+                        $fail("The {$attribute} must be a valid IANA timezone or 'auto'.");
+                    }
+                },
+            ],
+        ]);
+
+        if ($validator->fails()) {
+            return Inertia::render('Dashboard', [
+                'city' => self::DEFAULT_CITY,
+                'country' => self::DEFAULT_COUNTRY,
+                'latitude' => self::DEFAULT_LAT,
+                'longitude' => self::DEFAULT_LON,
+                'timezone' => self::DEFAULT_TIMEZONE,
+                'weather' => null,
+                'error' => 'Invalid location parameters provided.',
+            ]);
+        }
+
+        $validated = $validator->validated();
+        $hasCoordinates = isset($validated['lat'], $validated['lon']);
+
+        $city = $validated['city'] ?? ($hasCoordinates ? 'Custom Location' : self::DEFAULT_CITY);
+        $country = $validated['country'] ?? ($hasCoordinates ? '' : self::DEFAULT_COUNTRY);
+        $latitude = $hasCoordinates ? (float) $validated['lat'] : self::DEFAULT_LAT;
+        $longitude = $hasCoordinates ? (float) $validated['lon'] : self::DEFAULT_LON;
+        $timezone = $validated['timezone'] ?? ($hasCoordinates ? 'auto' : self::DEFAULT_TIMEZONE);
 
         // Fetch weather data (cached for 15 minutes)
         $weather = $this->weatherCache->getCachedWeather($latitude, $longitude, $timezone);
