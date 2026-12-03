@@ -28,7 +28,6 @@ class OpenMeteoService
 
         try {
             $response = Http::timeout(10)
-                ->when(app()->environment('local'), fn ($h) => $h->withoutVerifying())
                 ->get(self::GEOCODING_URL, [
                     'name' => trim($query),
                     'count' => $count,
@@ -79,7 +78,6 @@ class OpenMeteoService
     {
         try {
             $response = Http::timeout(15)
-                ->when(app()->environment('local'), fn ($h) => $h->withoutVerifying())
                 ->get(self::WEATHER_URL, [
                     'latitude' => $latitude,
                     'longitude' => $longitude,
