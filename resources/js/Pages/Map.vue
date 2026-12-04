@@ -121,6 +121,20 @@ const getBaseMapUrl = () => {
         : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
 };
 
+const createLocationPopup = (loc) => {
+    const container = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = loc.city_name || '';
+    container.appendChild(title);
+
+    if (loc.country) {
+        container.appendChild(document.createElement('br'));
+        container.appendChild(document.createTextNode(loc.country));
+    }
+
+    return container;
+};
+
 const initMap = async () => {
     map = L.map('weather-map').setView([13.1575, 123.6978], 5); // Default to Philippines
 
@@ -178,7 +192,7 @@ const initMap = async () => {
             locations.forEach(loc => {
                 L.marker([loc.latitude, loc.longitude])
                     .addTo(map)
-                    .bindPopup(`<b>${loc.city_name}</b><br>${loc.country}`);
+                    .bindPopup(createLocationPopup(loc));
             });
             
             if (locations.length > 0) {

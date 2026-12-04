@@ -56,7 +56,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onUnmounted } from 'vue';
 import { router } from '@inertiajs/vue3';
 import { Search, Loader2, X } from 'lucide-vue-next';
 
@@ -67,17 +67,30 @@ const showDropdown = ref(false);
 const selectedIndex = ref(-1);
 const hasSearched = ref(false);
 let debounceTimeout = null;
+let activeController = null;
 
 const searchInput = ref(null);
+
+const abortPendingSearch = () => {
+    if (debounceTimeout) {
+        clearTimeout(debounceTimeout);
+        debounceTimeout = null;
+    }
+    if (activeController) {
+        activeController.abort();
+        activeController = null;
+    }
+};
 
 const handleInput = () => {
     showDropdown.value = true;
     hasSearched.value = false;
     selectedIndex.value = -1;
 
-    if (debounceTimeout) clearTimeout(debounceTimeout);
+    abortPendingSearch();
 
     if (query.value.trim().length < 2) {
+        isLoading.value = false;
         results.value = [];
         return;
     }
@@ -85,8 +98,13 @@ const handleInput = () => {
     isLoading.value = true;
     
     debounceTimeout = setTimeout(async () => {
+        const controller = new AbortController();
+        activeController = controller;
+
         try {
-            const response = await fetch(`/api/search?q=${encodeURIComponent(query.value)}`);
+            const response = await fetch(`/api/search?q=${encodeURIComponent(query.value)}`, {
+                signal: controller.signal,
+            });
             if (response.ok) {
                 const data = await response.json();
                 results.value = data.results || [];
@@ -95,10 +113,14 @@ const handleInput = () => {
                 results.value = [];
             }
         } catch (error) {
+            if (error.name === 'AbortError') return;
             console.error('Search failed:', error);
             results.value = [];
         } finally {
-            isLoading.value = false;
+            if (activeController === controller) {
+                activeController = null;
+                isLoading.value = false;
+            }
         }
     }, 300);
 };
@@ -151,12 +173,18 @@ const closeDropdown = () => {
 };
 
 const clearSearch = () => {
+    abortPendingSearch();
+    isLoading.value = false;
     query.value = '';
     results.value = [];
     hasSearched.value = false;
     closeDropdown();
     searchInput.value?.focus();
 };
+
+onUnmounted(() => {
+    abortPendingSearch();
+});
 
 // Simple click-outside directive implementation
 const vClickOutside = {
