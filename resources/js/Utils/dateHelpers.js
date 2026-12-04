@@ -77,22 +77,83 @@ export function formatTime(isoString, format = '24h') {
 }
 
 /**
- * Check if a given ISO timestamp represents the current hour.
- *
- * @param {string} isoString - ISO 8601 timestamp.
- * @returns {boolean}
+ * Get current year/month/day/hour parts in a target timezone (or UTC offset fallback).
  */
-export function isCurrentHour(isoString) {
-    if (!isoString) return false;
-
-    const date = new Date(isoString);
+function getNowParts(timezone = null, utcOffsetSeconds = null) {
     const now = new Date();
 
+    if (timezone && timezone !== 'auto') {
+        try {
+            const parts = new Intl.DateTimeFormat('en-US', {
+                timeZone: timezone,
+                year: 'numeric',
+                month: 'numeric',
+                day: 'numeric',
+                hour: 'numeric',
+                hourCycle: 'h23',
+            }).formatToParts(now);
+
+            const byType = Object.fromEntries(parts.map((p) => [p.type, Number(p.value)]));
+            return {
+                year: byType.year,
+                month: byType.month,
+                day: byType.day,
+                hour: byType.hour % 24,
+            };
+        } catch {
+            // Fall through to utcOffsetSeconds or local browser time
+        }
+    }
+
+    if (typeof utcOffsetSeconds === 'number' && Number.isFinite(utcOffsetSeconds)) {
+        const shifted = new Date(now.getTime() + utcOffsetSeconds * 1000);
+        return {
+            year: shifted.getUTCFullYear(),
+            month: shifted.getUTCMonth() + 1,
+            day: shifted.getUTCDate(),
+            hour: shifted.getUTCHours(),
+        };
+    }
+
+    return {
+        year: now.getFullYear(),
+        month: now.getMonth() + 1,
+        day: now.getDate(),
+        hour: now.getHours(),
+    };
+}
+
+/**
+ * Check if a given ISO timestamp represents the current hour in the target city's timezone.
+ *
+ * @param {string} isoString - ISO 8601 timestamp (city wall-clock time from Open-Meteo).
+ * @param {string|null} timezone - IANA timezone string.
+ * @param {number|null} utcOffsetSeconds - Fallback UTC offset in seconds.
+ * @returns {boolean}
+ */
+export function isCurrentHour(isoString, timezone = null, utcOffsetSeconds = null) {
+    if (!isoString) return false;
+
+    const current = getNowParts(timezone, utcOffsetSeconds);
+    const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2})/.exec(isoString);
+
+    if (match) {
+        return (
+            Number(match[1]) === current.year &&
+            Number(match[2]) === current.month &&
+            Number(match[3]) === current.day &&
+            Number(match[4]) === current.hour
+        );
+    }
+
+    const date = new Date(isoString);
+    if (Number.isNaN(date.getTime())) return false;
+
     return (
-        date.getFullYear() === now.getFullYear() &&
-        date.getMonth() === now.getMonth() &&
-        date.getDate() === now.getDate() &&
-        date.getHours() === now.getHours()
+        date.getFullYear() === current.year &&
+        date.getMonth() + 1 === current.month &&
+        date.getDate() === current.day &&
+        date.getHours() === current.hour
     );
 }
 

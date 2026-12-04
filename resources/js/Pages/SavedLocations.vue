@@ -52,7 +52,7 @@
                         class="border border-border bg-card hover:bg-muted transition-colors group relative flex flex-col"
                     >
                         <Link 
-                            :href="`/dashboard?city=${encodeURIComponent(location.city_name)}&country=${encodeURIComponent(location.country)}&lat=${location.latitude}&lon=${location.longitude}`"
+                            :href="dashboardUrl(location)"
                             class="p-4 flex-1"
                         >
                             <h3 class="text-lg font-semibold tracking-tight truncate">{{ location.city_name }}</h3>
@@ -112,6 +112,19 @@ const deletingId = ref(null);
 const toastMessage = ref(null);
 const toastType = ref('error');
 const page = usePage();
+
+const dashboardUrl = (location) => {
+    const params = new URLSearchParams({
+        city: location.city_name,
+        country: location.country || '',
+        lat: location.latitude,
+        lon: location.longitude,
+    });
+    if (location.timezone) {
+        params.set('timezone', location.timezone);
+    }
+    return `/dashboard?${params.toString()}`;
+};
 
 const showToast = (message, type = 'error') => {
     toastMessage.value = message;

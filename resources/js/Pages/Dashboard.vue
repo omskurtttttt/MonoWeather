@@ -58,6 +58,8 @@
 
                     <HourlyForecast 
                         :hourly="weather.hourly" 
+                        :timezone="weather.timezone || timezone"
+                        :utc-offset-seconds="weather.utc_offset_seconds"
                         class="md:col-span-2 xl:col-span-3"
                     />
                 </div>

@@ -37,6 +37,14 @@ const props = defineProps({
     hourly: {
         type: Object,
         default: () => ({})
+    },
+    timezone: {
+        type: String,
+        default: null
+    },
+    utcOffsetSeconds: {
+        type: Number,
+        default: null
     }
 });
 
@@ -56,7 +64,7 @@ const hourlyData = computed(() => {
             timeDisplay: formatHour(timeStr, timeFormat.value),
             tempDisplay: formatTemperature(temp, tempUnit.value, false),
             iconComponent: LucideIcons[iconName] || LucideIcons.Cloud,
-            isCurrent: isCurrentHour(timeStr),
+            isCurrent: isCurrentHour(timeStr, props.timezone, props.utcOffsetSeconds),
         };
     });
 });
