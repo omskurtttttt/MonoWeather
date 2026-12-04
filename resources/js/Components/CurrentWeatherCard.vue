@@ -66,13 +66,15 @@ const formattedTemp = computed(() => {
 });
 
 const highTemp = computed(() => {
-    if (!props.weather?.daily?.temperature_max?.[0]) return '--°';
-    return formatTemperature(props.weather.daily.temperature_max[0], tempUnit.value, false);
+    const value = props.weather?.daily?.temperature_max?.[0];
+    if (value == null) return '--°';
+    return formatTemperature(value, tempUnit.value, false);
 });
 
 const lowTemp = computed(() => {
-    if (!props.weather?.daily?.temperature_min?.[0]) return '--°';
-    return formatTemperature(props.weather.daily.temperature_min[0], tempUnit.value, false);
+    const value = props.weather?.daily?.temperature_min?.[0];
+    if (value == null) return '--°';
+    return formatTemperature(value, tempUnit.value, false);
 });
 
 const lastUpdated = computed(() => {

@@ -3,7 +3,7 @@
         <div class="flex justify-between items-end mb-6">
             <div>
                 <p class="text-2xl font-semibold tabular-nums">{{ precipitationDisplay }}</p>
-                <p class="text-xs text-muted-foreground mt-1">Last 24h</p>
+                <p class="text-xs text-muted-foreground mt-1">Current</p>
             </div>
         </div>
         
@@ -22,7 +22,7 @@ import { usePreferences } from '@/Composables/usePreferences';
 
 const props = defineProps({
     precipitation: Number, // in mm
-    visibility: Number, // visibility isn't directly in the weather data array we requested, but we'll prepare the prop. We can calculate daily sum.
+    visibility: Number, // in meters
 });
 
 const { precipUnit } = usePreferences();
