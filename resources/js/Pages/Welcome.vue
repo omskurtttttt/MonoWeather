@@ -198,8 +198,9 @@ const selectedCity = computed(() => previewCities[selectedCityIndex.value]);
                         </Link>
                         
                         <a
-                            href="https://github.com"
+                            href="https://github.com/omskurtttttt/MonoWeather"
                             target="_blank"
+                            rel="noopener noreferrer"
                             class="px-6 py-3 border border-border font-semibold uppercase hover:bg-muted transition-colors flex items-center gap-2"
                         >
                             <Github :size="14" />

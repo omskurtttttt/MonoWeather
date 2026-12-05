@@ -17,7 +17,7 @@
                 <div id="weather-map" class="w-full h-full"></div>
 
                 <!-- Rain Intensity Legend -->
-                <div class="absolute top-4 right-4 z-[1000] bg-card border border-border p-3 shadow-sm flex flex-col gap-1 w-36 pointer-events-none">
+                <div class="absolute top-4 right-4 z-[1000] bg-card border border-border p-3 flex flex-col gap-1 w-36 pointer-events-none">
                     <p class="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">Precipitation</p>
                     <div class="h-2 w-full border border-border" style="background: linear-gradient(to right, #0088ff, #ffee00, #ff0000, #8800ff)"></div>
                     <div class="flex justify-between text-[10px] font-mono text-foreground mt-1">
@@ -27,7 +27,7 @@
                 </div>
 
                 <!-- Radar Controls -->
-                <div v-if="radarFrames.length > 0" class="absolute bottom-6 left-1/2 -translate-x-1/2 z-[1000] bg-card border border-border p-3 flex items-center gap-4 shadow-sm">
+                <div v-if="radarFrames.length > 0" class="absolute bottom-6 left-1/2 -translate-x-1/2 z-[1000] bg-card border border-border p-3 flex items-center gap-4">
                     <button @click="togglePlay" class="w-8 h-8 flex items-center justify-center border border-border hover:bg-muted transition-colors focus:outline-none focus:ring-1 focus:ring-ring">
                         <Play v-if="!isPlaying" class="w-4 h-4" />
                         <Pause v-else class="w-4 h-4" />

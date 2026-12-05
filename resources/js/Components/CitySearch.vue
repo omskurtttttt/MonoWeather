@@ -29,7 +29,7 @@
 
         <div 
             v-if="showDropdown && (results.length > 0 || hasSearched)" 
-            class="absolute z-50 w-full mt-1 bg-popover border border-border shadow-md max-h-60 overflow-y-auto custom-scrollbar text-popover-foreground"
+            class="absolute z-50 w-full mt-1 bg-popover border border-border max-h-60 overflow-y-auto custom-scrollbar text-popover-foreground"
         >
             <ul v-if="results.length > 0" class="py-1">
                 <li 

@@ -79,22 +79,11 @@
             </div>
         </div>
 
-        <!-- Brutalist Toast Notification -->
-        <Transition name="toast">
-            <div 
-                v-if="toastMessage" 
-                class="fixed bottom-6 right-6 z-50 px-4 py-3 border border-border bg-card shadow-sm flex items-center justify-between gap-4 max-w-sm"
-                :class="toastType === 'error' ? 'border-destructive text-destructive' : 'border-foreground text-foreground'"
-            >
-                <span class="text-xs font-mono">{{ toastMessage }}</span>
-                <button 
-                    @click="toastMessage = null" 
-                    class="p-1 border border-transparent hover:border-border hover:bg-muted transition-colors text-muted-foreground hover:text-foreground cursor-pointer"
-                >
-                    <X :size="12" :stroke-width="1.5" />
-                </button>
-            </div>
-        </Transition>
+        <ToastNotification
+            :message="toastMessage"
+            :type="toastType"
+            @dismiss="toastMessage = null"
+        />
     </AppLayout>
 </template>
 
@@ -102,7 +91,8 @@
 import { ref, onMounted } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
-import { MapPin, Trash2, X } from 'lucide-vue-next';
+import ToastNotification from '@/Components/ToastNotification.vue';
+import { MapPin, Trash2 } from 'lucide-vue-next';
 import axios from 'axios';
 
 const locations = ref([]);
@@ -129,11 +119,6 @@ const dashboardUrl = (location) => {
 const showToast = (message, type = 'error') => {
     toastMessage.value = message;
     toastType.value = type;
-    setTimeout(() => {
-        if (toastMessage.value === message) {
-            toastMessage.value = null;
-        }
-    }, 4000);
 };
 
 const fetchLocations = async () => {
@@ -172,15 +157,3 @@ onMounted(() => {
     fetchLocations();
 });
 </script>
-
-<style scoped>
-.toast-enter-active,
-.toast-leave-active {
-    transition: transform 0.2s ease, opacity 0.2s ease;
-}
-.toast-enter-from,
-.toast-leave-to {
-    transform: translateY(10px);
-    opacity: 0;
-}
-</style>
