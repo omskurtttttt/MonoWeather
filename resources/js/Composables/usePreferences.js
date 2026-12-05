@@ -97,13 +97,6 @@ export function usePreferences() {
         isInitialized.value = true;
     };
 
-    // Helper to toggle theme cyclically or specific to light/dark if needed by AppLayout
-    const cycleTheme = () => {
-        if (theme.value === 'light') theme.value = 'dark';
-        else if (theme.value === 'dark') theme.value = 'system';
-        else theme.value = 'light';
-    };
-    
     // Quick toggle just between light/dark for AppLayout header button
     const toggleTheme = () => {
         theme.value = theme.value === 'dark' ? 'light' : 'dark';
@@ -120,7 +113,6 @@ export function usePreferences() {
         precipUnit,
         timeFormat,
         initialize,
-        cycleTheme,
         toggleTheme,
         toggleTempUnit
     };

@@ -62,21 +62,6 @@ class WeatherCacheService
     }
 
     /**
-     * Force-refresh weather data (bypass cache).
-     *
-     * @param  float   $latitude
-     * @param  float   $longitude
-     * @param  string  $timezone
-     * @return array|null
-     */
-    public function refreshWeather(float $latitude, float $longitude, string $timezone = 'auto'): ?array
-    {
-        Cache::forget($this->weatherCacheKey($latitude, $longitude, $timezone));
-
-        return $this->getCachedWeather($latitude, $longitude, $timezone);
-    }
-
-    /**
      * Build a consistent, timezone-scoped cache key for weather queries.
      */
     private function weatherCacheKey(float $latitude, float $longitude, string $timezone): string

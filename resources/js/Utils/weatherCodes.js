@@ -86,16 +86,6 @@ export function getWeatherInfo(code, isDay = true) {
 }
 
 /**
- * Get just the description for a WMO code.
- *
- * @param {number} code - WMO weather interpretation code.
- * @returns {string}
- */
-export function getWeatherDescription(code) {
-    return (WMO_CODES[code] || UNKNOWN_WEATHER).description;
-}
-
-/**
  * Get the icon name for a WMO code.
  *
  * @param {number} code - WMO weather interpretation code.

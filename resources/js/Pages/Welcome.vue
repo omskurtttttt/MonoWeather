@@ -3,8 +3,8 @@ import { ref, computed, onMounted } from 'vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { usePreferences } from '@/Composables/usePreferences';
 import { 
-    Sun, Moon, Wind, CloudRain, CloudLightning, Cloud, CloudSun, MapPin, 
-    ArrowRight, Github, Compass, Shield, Cpu, Layers, RefreshCw, Navigation
+    Sun, Moon, Wind, CloudRain, CloudLightning, Cloud, CloudSun, 
+    ArrowRight, Github, Compass, Shield, Layers, RefreshCw, Navigation
 } from 'lucide-vue-next';
 
 defineProps({

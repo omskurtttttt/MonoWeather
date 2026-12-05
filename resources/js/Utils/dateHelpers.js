@@ -16,19 +16,6 @@ export function getDayOfWeek(dateString) {
 }
 
 /**
- * Get full day name from a date string.
- *
- * @param {string} dateString
- * @returns {string} Full day name (e.g., "Monday", "Tuesday").
- */
-export function getDayOfWeekFull(dateString) {
-    if (!dateString) return '--';
-
-    const date = new Date(dateString + 'T00:00:00');
-    return date.toLocaleDateString('en-US', { weekday: 'long' });
-}
-
-/**
  * Format an ISO timestamp to a display hour.
  *
  * @param {string} isoString - ISO 8601 timestamp (e.g., "2026-04-26T14:00").
@@ -196,18 +183,5 @@ export function getRelativeTime(isoString) {
     if (diffMinutes < 60) return `${diffMinutes} min ago`;
     if (diffHours < 24) return `${diffHours} hr ago`;
 
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-}
-
-/**
- * Format a date string to a short display format.
- *
- * @param {string} dateString - Date string (e.g., "2026-04-26").
- * @returns {string} Formatted date (e.g., "Apr 26").
- */
-export function formatDateShort(dateString) {
-    if (!dateString) return '--';
-
-    const date = new Date(dateString + 'T00:00:00');
     return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }

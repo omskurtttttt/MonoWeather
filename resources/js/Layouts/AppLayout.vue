@@ -76,17 +76,12 @@
                                 'flex items-center gap-3 px-3 py-2 text-xs tracking-wide transition-colors',
                                 item.active
                                     ? 'bg-muted text-foreground font-semibold'
-                                    : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                                item.disabled ? 'opacity-40 pointer-events-none' : ''
+                                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                             ]"
                             @click="sidebarOpen = false"
                         >
                             <component :is="item.icon" :size="18" :stroke-width="1.5" />
                             <span>{{ item.name }}</span>
-                            <span
-                                v-if="item.disabled"
-                                class="ml-auto text-[10px] uppercase tracking-widest text-muted-foreground"
-                            >v2</span>
                         </Link>
                     </li>
                 </ul>
@@ -144,7 +139,6 @@ import { ref, computed, onMounted, markRaw } from 'vue';
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     Menu,
-    Search,
     Sun,
     Moon,
     LayoutDashboard,
@@ -176,28 +170,24 @@ const navItems = computed(() => {
             href: '/dashboard',
             icon: markRaw(LayoutDashboard),
             active: pathname === '/dashboard' || pathname.startsWith('/weather'),
-            disabled: false,
         },
         {
             name: 'Saved Locations',
             href: '/saved-locations',
             icon: markRaw(MapPin),
             active: pathname === '/saved-locations',
-            disabled: false,
         },
         {
             name: 'Maps',
             href: '/map',
             icon: markRaw(MapIcon),
             active: pathname === '/map',
-            disabled: false,
         },
         {
             name: 'Settings',
             href: '/settings',
             icon: markRaw(Settings),
             active: pathname === '/settings',
-            disabled: false,
         },
     ];
 });
