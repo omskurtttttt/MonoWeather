@@ -1,10 +1,16 @@
 <template>
     <div class="relative w-full" v-click-outside="closeDropdown">
         <div class="relative">
-            <Search :size="16" :stroke-width="1.5" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search :size="16" :stroke-width="1.5" class="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input
                 ref="searchInput"
                 type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-label="Search city"
+                aria-controls="city-search-listbox"
+                :aria-expanded="(showDropdown && (results.length > 0 || hasSearched)).toString()"
+                :aria-activedescendant="selectedIndex >= 0 ? `city-search-option-${selectedIndex}` : undefined"
                 v-model="query"
                 @input="handleInput"
                 @keydown.down.prevent="navigateResults(1)"
@@ -16,14 +22,16 @@
                 class="w-full bg-background border border-input pl-9 pr-8 py-2 text-xs font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
             />
             <div v-if="isLoading" class="absolute right-3 top-1/2 -translate-y-1/2">
-                <Loader2 :size="14" :stroke-width="1.5" class="text-muted-foreground animate-spin" />
+                <Loader2 :size="14" :stroke-width="1.5" class="text-muted-foreground animate-spin motion-reduce:animate-none" aria-hidden="true" />
             </div>
             <button 
                 v-else-if="query" 
+                type="button"
                 @click="clearSearch"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                aria-label="Clear search"
+                class="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring cursor-pointer"
             >
-                <X :size="14" :stroke-width="1.5" />
+                <X :size="14" :stroke-width="1.5" aria-hidden="true" />
             </button>
         </div>
 
@@ -31,10 +39,13 @@
             v-if="showDropdown && (results.length > 0 || hasSearched)" 
             class="absolute z-50 w-full mt-1 bg-popover border border-border max-h-60 overflow-y-auto custom-scrollbar text-popover-foreground"
         >
-            <ul v-if="results.length > 0" class="py-1">
+            <ul v-if="results.length > 0" id="city-search-listbox" role="listbox" aria-label="City search results" class="py-1">
                 <li 
                     v-for="(result, index) in results" 
                     :key="result.id"
+                    :id="`city-search-option-${index}`"
+                    role="option"
+                    :aria-selected="(selectedIndex === index).toString()"
                     @click="selectResult(result)"
                     @mouseover="selectedIndex = index"
                     :class="[

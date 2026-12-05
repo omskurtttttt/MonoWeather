@@ -76,7 +76,7 @@ const form = useForm({
                         :href="route('verification.send')"
                         method="post"
                         as="button"
-                        class="text-xs text-muted-foreground underline hover:text-foreground focus:outline-none"
+                        class="text-xs text-muted-foreground underline hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring cursor-pointer"
                     >
                         Click here to re-send the verification email.
                     </Link>
