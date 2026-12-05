@@ -1,6 +1,6 @@
 # MonoWeather
 
-MonoWeather is a high-performance weather dashboard built with **Laravel 13**, **Inertia.js v2**, and **Vue 3**, styled with a striking monochromatic **brutalist aesthetic**. 
+MonoWeather is a high-performance weather dashboard built with **Laravel 13**, **Inertia.js v3**, and **Vue 3**, styled with a striking monochromatic **brutalist aesthetic**. 
 
 It provides real-time weather forecasts, interactive precipitation radar maps, customizable units, and secure account bookmarks—all under a clean, flat, high-contrast user interface with zero rounded corners or dropshadows.
 

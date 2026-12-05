@@ -381,7 +381,7 @@ const selectedCity = computed(() => previewCities[selectedCityIndex.value]);
                 <div class="flex gap-4 text-[10px]">
                     <span class="hover:text-foreground">Laravel 13</span>
                     <span class="text-border">|</span>
-                    <span class="hover:text-foreground">Inertia.js v2</span>
+                    <span class="hover:text-foreground">Inertia.js v3</span>
                     <span class="text-border">|</span>
                     <span class="hover:text-foreground">Vue 3</span>
                     <span class="text-border">|</span>
