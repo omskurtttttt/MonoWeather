@@ -1,8 +1,8 @@
 <template>
-    <div class="border border-border bg-card p-6 flex flex-col h-full">
-        <div class="flex items-center gap-2 mb-4">
-            <component v-if="iconComponent" :is="iconComponent" :size="16" :stroke-width="1.5" class="text-muted-foreground" />
-            <p class="text-xs text-muted-foreground uppercase tracking-widest">{{ title }}</p>
+    <div class="bg-card p-6 flex flex-col justify-between h-full">
+        <div class="flex items-center justify-between gap-2 mb-4">
+            <p class="text-[10px] text-muted-foreground uppercase tracking-widest">{{ title }}</p>
+            <component v-if="iconComponent" :is="iconComponent" :size="15" :stroke-width="1.5" class="text-muted-foreground" aria-hidden="true" />
         </div>
         <div class="flex-1 flex flex-col justify-end">
             <slot />
@@ -17,12 +17,12 @@ import * as LucideIcons from 'lucide-vue-next';
 const props = defineProps({
     title: {
         type: String,
-        required: true
+        required: true,
     },
     icon: {
         type: String,
-        required: true
-    }
+        required: true,
+    },
 });
 
 const iconComponent = computed(() => {

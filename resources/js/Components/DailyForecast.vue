@@ -1,42 +1,53 @@
 <template>
-    <div class="border border-border bg-card">
-        <div class="px-6 py-4 border-b border-border">
-            <p class="text-xs text-muted-foreground uppercase tracking-widest">7-Day Forecast</p>
+    <div class="bg-card flex flex-col h-full">
+        <div class="px-6 py-4 border-b border-border flex items-center justify-between">
+            <p class="text-xs text-muted-foreground uppercase tracking-widest">7-Day Outlook</p>
+            <span class="text-[10px] text-muted-foreground uppercase tracking-widest">Range</span>
         </div>
-        <div class="flex flex-col">
+
+        <div class="flex flex-col divide-y divide-border flex-1">
             <div
                 v-for="(day, index) in dailyData"
                 :key="index"
                 :class="[
-                    'px-6 py-3 flex items-center gap-4 text-xs',
-                    index % 2 !== 0 ? 'bg-muted' : ''
+                    'px-6 py-3.5 flex items-center gap-4 text-xs',
+                    index === 0 ? 'bg-muted/60' : ''
                 ]"
             >
                 <!-- Day Name -->
-                <span class="w-12 font-medium">{{ index === 0 ? 'Today' : day.dayName }}</span>
+                <div class="w-16 shrink-0 flex items-center gap-1.5">
+                    <span
+                        v-if="index === 0"
+                        class="px-1.5 py-0.5 bg-foreground text-background text-[10px] font-semibold uppercase tracking-wider"
+                    >
+                        Today
+                    </span>
+                    <span v-else class="font-medium">{{ day.dayName }}</span>
+                </div>
 
                 <!-- Icon & Precipitation -->
-                <div class="w-20 flex items-center gap-2">
-                    <component :is="day.iconComponent" :size="18" :stroke-width="1.5" class="text-foreground" />
-                    <span v-if="day.precipChance > 0" class="text-[10px] text-muted-foreground tabular-nums">{{ day.precipChance }}%</span>
+                <div class="w-20 shrink-0 flex items-center gap-2">
+                    <component :is="day.iconComponent" :size="16" :stroke-width="1.5" class="text-foreground shrink-0" aria-hidden="true" />
+                    <span v-if="day.precipChance > 0" class="text-[10px] text-muted-foreground tabular-nums">
+                        {{ day.precipChance }}%
+                    </span>
                 </div>
 
                 <!-- Temperature Bar Area -->
-                <div class="flex-1 flex items-center gap-3">
+                <div class="flex-1 flex items-center gap-3 min-w-0">
                     <span class="w-8 text-right text-muted-foreground tabular-nums">{{ day.minTempDisplay }}</span>
-                    
-                    <!-- Progress Bar -->
-                    <div class="flex-1 h-1.5 bg-border relative overflow-hidden">
-                        <div 
+
+                    <div class="flex-1 h-2 bg-muted border border-border relative overflow-hidden">
+                        <div
                             class="absolute h-full bg-foreground"
                             :style="{
                                 left: `${day.barLeft}%`,
-                                width: `${day.barWidth}%`
+                                width: `${day.barWidth}%`,
                             }"
                         ></div>
                     </div>
-                    
-                    <span class="w-8 text-left font-medium tabular-nums">{{ day.maxTempDisplay }}</span>
+
+                    <span class="w-8 text-left font-semibold tabular-nums">{{ day.maxTempDisplay }}</span>
                 </div>
             </div>
         </div>
@@ -54,8 +65,8 @@ import { usePreferences } from '@/Composables/usePreferences';
 const props = defineProps({
     daily: {
         type: Object,
-        default: () => ({})
-    }
+        default: () => ({}),
+    },
 });
 
 const { tempUnit } = usePreferences();
@@ -65,21 +76,18 @@ const dailyData = computed(() => {
 
     const minTemps = props.daily.temperature_min;
     const maxTemps = props.daily.temperature_max;
-    
-    // Find absolute weekly min and max for the bar chart scale
+
     const weeklyMin = Math.min(...minTemps);
     const weeklyMax = Math.max(...maxTemps);
-    const range = weeklyMax - weeklyMin || 1; // avoid division by zero
+    const range = weeklyMax - weeklyMin || 1;
 
     return props.daily.time.map((timeStr, index) => {
         const minT = minTemps[index];
         const maxT = maxTemps[index];
         const code = props.daily.weather_code[index];
         const precip = props.daily.precipitation_probability_max[index];
-        
-        const iconName = getWeatherIcon(code, true); // Always use day icon for daily forecast
-        
-        // Calculate bar position and width percentages
+
+        const iconName = getWeatherIcon(code, true);
         const leftPercent = ((minT - weeklyMin) / range) * 100;
         const widthPercent = ((maxT - minT) / range) * 100;
 
@@ -90,7 +98,7 @@ const dailyData = computed(() => {
             minTempDisplay: formatTemperature(minT, tempUnit.value, false),
             maxTempDisplay: formatTemperature(maxT, tempUnit.value, false),
             barLeft: Math.max(0, leftPercent),
-            barWidth: Math.max(2, widthPercent) // Give it at least 2% width so it's visible if min==max
+            barWidth: Math.max(4, widthPercent),
         };
     });
 });

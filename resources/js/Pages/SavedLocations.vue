@@ -4,75 +4,116 @@
             <meta name="description" content="Manage your favorite cities and bookmarked locations for quick weather monitoring." />
         </Head>
 
-        <div class="max-w-4xl mx-auto space-y-6">
-            <!-- Page Header -->
-            <div class="border-b border-border pb-4 mb-6">
-                <h1 class="text-xl font-semibold tracking-tight">Saved Locations</h1>
-                <p class="text-xs text-muted-foreground mt-1">Manage your favorite cities for quick access.</p>
+        <div class="max-w-5xl mx-auto space-y-6">
+            <!-- Page Header + Slot Capacity Meter -->
+            <div class="border-b border-border pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                <div>
+                    <p class="text-[10px] text-muted-foreground uppercase tracking-widest">Bookmarks</p>
+                    <h1 class="text-xl font-semibold tracking-tight mt-0.5">Saved Locations</h1>
+                    <p class="text-xs text-muted-foreground mt-1">Manage your favorite cities for quick forecast access.</p>
+                </div>
+
+                <div v-if="$page.props.auth?.user" class="w-full sm:w-48 space-y-1.5">
+                    <div class="flex justify-between text-[10px] uppercase tracking-widest tabular-nums">
+                        <span class="text-muted-foreground">Capacity</span>
+                        <span class="font-semibold">{{ locations.length }} / 10</span>
+                    </div>
+                    <div class="h-1.5 bg-muted border border-border relative overflow-hidden">
+                        <div
+                            class="absolute left-0 top-0 h-full bg-foreground transition-all"
+                            :style="{ width: `${Math.min(100, locations.length * 10)}%` }"
+                        ></div>
+                    </div>
+                </div>
             </div>
 
-            <div v-if="!$page.props.auth?.user" class="border border-border bg-card p-6 text-center">
-                <MapPin :size="32" class="mx-auto mb-4 text-muted-foreground" :stroke-width="1" />
-                <h2 class="text-lg font-semibold tracking-tight">Sign In Required</h2>
-                <p class="text-xs text-muted-foreground mt-2 mb-4 max-w-sm mx-auto">
-                    You need to be signed in to save and sync locations across your devices.
+            <div v-if="!$page.props.auth?.user" class="border border-border bg-card p-8 text-center">
+                <MapPin :size="28" class="mx-auto mb-4 text-muted-foreground" :stroke-width="1.5" aria-hidden="true" />
+                <h2 class="text-base font-semibold tracking-tight uppercase">Sign In Required</h2>
+                <p class="text-xs text-muted-foreground mt-2 mb-5 max-w-sm mx-auto">
+                    Sign in to save up to 10 locations and synchronize them across your devices.
                 </p>
-                <Link 
+                <Link
                     :href="route('login')"
-                    class="inline-flex items-center justify-center border border-border bg-foreground text-background px-4 py-2 text-xs font-semibold tracking-widest uppercase transition-colors hover:bg-muted hover:text-foreground"
+                    class="inline-flex items-center justify-center border border-foreground bg-foreground text-background px-5 py-2.5 text-xs font-semibold tracking-widest uppercase transition-colors hover:bg-muted hover:text-foreground hover:border-border focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 >
                     Log in to save locations
                 </Link>
             </div>
 
             <div v-else>
-                <div v-if="loading" class="flex items-center justify-center py-12">
-                    <div class="w-6 h-6 border-2 border-foreground border-t-transparent rounded-full animate-spin"></div>
+                <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div v-for="i in 3" :key="i" class="border border-border bg-card p-5 h-36 animate-pulse motion-reduce:animate-none flex flex-col justify-between">
+                        <div class="h-4 bg-muted w-1/2"></div>
+                        <div class="h-3 bg-muted w-full"></div>
+                    </div>
                 </div>
-                
-                <div v-else-if="error" class="border border-destructive bg-card p-12 text-center text-destructive">
+
+                <div v-else-if="error" class="border border-destructive bg-card p-10 text-center text-destructive">
                     <p class="text-sm font-mono font-semibold">{{ error }}</p>
-                    <button 
-                        @click="fetchLocations" 
-                        class="mt-4 inline-flex items-center justify-center border border-destructive bg-transparent hover:bg-destructive hover:text-destructive-foreground px-4 py-2 text-xs font-mono font-semibold uppercase transition-colors cursor-pointer"
+                    <button
+                        type="button"
+                        @click="fetchLocations"
+                        class="mt-4 inline-flex items-center justify-center border border-destructive bg-transparent hover:bg-destructive hover:text-destructive-foreground px-4 py-2 text-xs font-mono font-semibold uppercase transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring cursor-pointer"
                     >
                         Retry
                     </button>
                 </div>
 
-                <div v-else-if="locations.length === 0" class="border border-border bg-card p-12 text-center text-muted-foreground">
+                <div v-else-if="locations.length === 0" class="border border-border bg-card p-10 text-center space-y-3">
                     <p class="text-sm font-mono">No saved locations yet.</p>
-                    <p class="text-xs mt-2">Search for a city and click the "Save Location" button.</p>
+                    <p class="text-xs text-muted-foreground">Search for a city on the dashboard and select Save to bookmark it here.</p>
+                    <Link
+                        :href="route('dashboard')"
+                        class="inline-flex items-center justify-center border border-border bg-background hover:bg-muted px-4 py-2 text-xs font-semibold uppercase tracking-widest transition-colors"
+                    >
+                        Go to Dashboard
+                    </Link>
                 </div>
 
                 <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <div 
-                        v-for="location in locations" 
+                    <div
+                        v-for="(location, idx) in locations"
                         :key="location.id"
-                        class="border border-border bg-card hover:bg-muted transition-colors group relative flex flex-col"
+                        class="border border-border bg-card hover:bg-muted/50 transition-colors group relative flex flex-col"
                     >
-                        <Link 
+                        <Link
                             :href="dashboardUrl(location)"
-                            class="p-4 flex-1"
+                            class="p-5 flex-1 flex flex-col justify-between focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                         >
-                            <h3 class="text-lg font-semibold tracking-tight truncate">{{ location.city_name }}</h3>
-                            <p class="text-xs text-muted-foreground truncate">{{ location.country }}</p>
-                            
-                            <div class="mt-4 pt-4 border-t border-border flex items-center justify-between text-xs font-mono">
-                                <span>Lat: {{ Number(location.latitude).toFixed(2) }}</span>
-                                <span>Lon: {{ Number(location.longitude).toFixed(2) }}</span>
+                            <div>
+                                <div class="flex items-center justify-between pr-8">
+                                    <span class="text-[10px] text-muted-foreground tabular-nums uppercase tracking-widest">
+                                        {{ String(idx + 1).padStart(2, '0') }}
+                                    </span>
+                                    <span v-if="location.timezone" class="text-[10px] text-muted-foreground border border-border px-1.5 py-0.5 bg-background">
+                                        {{ location.timezone }}
+                                    </span>
+                                </div>
+
+                                <h3 class="text-base font-semibold tracking-tight truncate mt-3">{{ location.city_name }}</h3>
+                                <p class="text-xs text-muted-foreground truncate mt-0.5">{{ location.country || 'Custom Coordinates' }}</p>
+                            </div>
+
+                            <div class="mt-5 pt-3 border-t border-border flex items-center justify-between text-[11px] font-mono tabular-nums text-muted-foreground">
+                                <span>{{ Number(location.latitude).toFixed(2) }}°, {{ Number(location.longitude).toFixed(2) }}°</span>
+                                <span class="text-foreground font-semibold uppercase text-[10px] tracking-widest inline-flex items-center gap-1">
+                                    Open <ArrowRight :size="11" aria-hidden="true" />
+                                </span>
                             </div>
                         </Link>
-                        
-                        <button 
+
+                        <button
+                            type="button"
                             @click.prevent="removeLocation(location.id)"
-                            class="absolute top-3 right-3 p-1.5 border border-transparent hover:border-border hover:bg-background text-muted-foreground hover:text-red-500 transition-colors disabled:pointer-events-none"
-                            :class="deletingId === location.id ? 'opacity-100 text-red-500' : 'opacity-0 group-hover:opacity-100'"
+                            class="absolute top-3 right-3 p-2 border border-transparent hover:border-border hover:bg-background text-muted-foreground hover:text-destructive transition-colors focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none cursor-pointer"
+                            :class="deletingId === location.id ? 'opacity-100 text-destructive' : 'opacity-100 md:opacity-0 md:group-hover:opacity-100'"
                             :disabled="deletingId !== null"
+                            :aria-label="`Remove ${location.city_name}`"
                             title="Remove Location"
                         >
-                            <div v-if="deletingId === location.id" class="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin"></div>
-                            <Trash2 v-else :size="14" :stroke-width="1.5" />
+                            <div v-if="deletingId === location.id" class="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin motion-reduce:animate-none" aria-hidden="true"></div>
+                            <Trash2 v-else :size="14" :stroke-width="1.5" aria-hidden="true" />
                         </button>
                     </div>
                 </div>
@@ -92,7 +133,7 @@ import { ref, onMounted } from 'vue';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import ToastNotification from '@/Components/ToastNotification.vue';
-import { MapPin, Trash2 } from 'lucide-vue-next';
+import { MapPin, Trash2, ArrowRight } from 'lucide-vue-next';
 import axios from 'axios';
 
 const locations = ref([]);
@@ -123,7 +164,7 @@ const showToast = (message, type = 'error') => {
 
 const fetchLocations = async () => {
     if (!page.props.auth?.user) return;
-    
+
     loading.value = true;
     error.value = null;
     try {
@@ -142,7 +183,7 @@ const removeLocation = async (id) => {
     deletingId.value = id;
     try {
         await axios.delete(`/api/saved-locations/${id}`);
-        locations.value = locations.value.filter(loc => loc.id !== id);
+        locations.value = locations.value.filter((loc) => loc.id !== id);
         showToast('Location removed successfully.', 'success');
     } catch (err) {
         console.error('Failed to delete location', err);

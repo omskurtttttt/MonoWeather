@@ -1,23 +1,51 @@
 <template>
-    <div class="md:col-span-2 xl:col-span-2 border border-border bg-card p-6 flex flex-col justify-between">
-        <div class="flex justify-between items-start mb-6">
-            <div>
-                <p class="text-xs text-muted-foreground uppercase tracking-widest mb-1">Current Weather</p>
-                <h2 class="text-lg font-semibold tracking-tight">{{ city }}<span v-if="country" class="text-muted-foreground font-normal">, {{ country }}</span></h2>
+    <div class="bg-card p-6 lg:p-8 flex flex-col justify-between h-full">
+        <div class="flex justify-between items-start gap-4">
+            <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2 text-[10px] text-muted-foreground uppercase tracking-widest">
+                    <span>Current Conditions</span>
+                    <span v-if="coordsLabel" aria-hidden="true">·</span>
+                    <span v-if="coordsLabel" class="tabular-nums">{{ coordsLabel }}</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-semibold tracking-tight">
+                    {{ city }}<span v-if="country" class="text-muted-foreground font-normal">, {{ country }}</span>
+                </h2>
             </div>
-            <component :is="weatherIcon" :size="48" :stroke-width="1.5" class="text-foreground" />
-        </div>
-        
-        <div class="flex items-end gap-4 mt-auto">
-            <span class="text-6xl font-semibold tabular-nums tracking-tighter">{{ formattedTemp }}</span>
-            <div class="pb-2">
-                <p class="text-sm">{{ weatherDescription }}</p>
-                <p class="text-xs text-muted-foreground mt-1">H: {{ highTemp }} L: {{ lowTemp }}</p>
+
+            <div class="p-3.5 border border-border bg-background shrink-0">
+                <component :is="weatherIcon" :size="40" :stroke-width="1.5" class="text-foreground" aria-hidden="true" />
             </div>
         </div>
-        
-        <div class="mt-6 pt-4 border-t border-border flex justify-between items-center text-[10px] text-muted-foreground uppercase tracking-widest">
-            <span>Updated: {{ lastUpdated }}</span>
+
+        <div class="my-8 flex flex-wrap items-end justify-between gap-6">
+            <div class="flex items-end gap-5">
+                <span class="text-6xl sm:text-7xl font-semibold tabular-nums tracking-tighter leading-none">
+                    {{ formattedTemp }}
+                </span>
+                <div class="pb-1 space-y-1">
+                    <p class="text-sm sm:text-base font-medium">{{ weatherDescription }}</p>
+                    <p class="text-xs text-muted-foreground tabular-nums">
+                        H: {{ highTemp }} &nbsp; L: {{ lowTemp }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="border border-border bg-background px-4 py-2.5 flex items-center gap-4">
+                <div>
+                    <p class="text-[10px] text-muted-foreground uppercase tracking-widest">Feels Like</p>
+                    <p class="text-base font-semibold tabular-nums mt-0.5">{{ feelsLikeTemp }}</p>
+                </div>
+                <div class="w-px h-7 bg-border" aria-hidden="true"></div>
+                <div>
+                    <p class="text-[10px] text-muted-foreground uppercase tracking-widest">Timezone</p>
+                    <p class="text-xs font-medium mt-1">{{ weather.timezone || 'UTC' }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="pt-4 border-t border-border flex flex-wrap justify-between items-center gap-2 text-[10px] text-muted-foreground uppercase tracking-widest">
+            <span>Updated {{ lastUpdated }}</span>
+            <span>{{ weather.current?.is_day ? 'Daylight' : 'Nighttime' }}</span>
         </div>
     </div>
 </template>
@@ -33,16 +61,16 @@ import { usePreferences } from '@/Composables/usePreferences';
 const props = defineProps({
     city: {
         type: String,
-        required: true
+        required: true,
     },
     country: {
         type: String,
-        default: ''
+        default: '',
     },
     weather: {
         type: Object,
-        required: true
-    }
+        required: true,
+    },
 });
 
 const { tempUnit } = usePreferences();
@@ -54,7 +82,6 @@ const weatherInfo = computed(() => {
 
 const weatherDescription = computed(() => weatherInfo.value.description);
 
-// Dynamically resolve the Lucide icon component
 const weatherIcon = computed(() => {
     const iconName = weatherInfo.value.icon;
     return LucideIcons[iconName] || LucideIcons.Cloud;
@@ -63,6 +90,12 @@ const weatherIcon = computed(() => {
 const formattedTemp = computed(() => {
     if (!props.weather?.current) return '--°';
     return formatTemperature(props.weather.current.temperature, tempUnit.value, false);
+});
+
+const feelsLikeTemp = computed(() => {
+    const value = props.weather?.current?.apparent_temperature;
+    if (value == null) return '--°';
+    return formatTemperature(value, tempUnit.value, false);
 });
 
 const highTemp = computed(() => {
@@ -75,6 +108,13 @@ const lowTemp = computed(() => {
     const value = props.weather?.daily?.temperature_min?.[0];
     if (value == null) return '--°';
     return formatTemperature(value, tempUnit.value, false);
+});
+
+const coordsLabel = computed(() => {
+    const lat = props.weather?.latitude;
+    const lon = props.weather?.longitude;
+    if (lat == null || lon == null) return '';
+    return `${Number(lat).toFixed(2)}°, ${Number(lon).toFixed(2)}°`;
 });
 
 const lastUpdated = computed(() => {
