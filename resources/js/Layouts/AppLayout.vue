@@ -83,7 +83,7 @@
                     <span class="text-xs font-semibold tracking-widest uppercase">MonoWeather</span>
                 </Link>
                 <span class="text-[10px] text-muted-foreground border border-border px-1.5 py-0.5 uppercase tracking-widest">
-                    v3
+                    v1.0.0
                 </span>
             </div>
 

@@ -27,6 +27,17 @@
                         </button>
                     </div>
 
+                    <button
+                        v-if="radarFrames.length > 0"
+                        type="button"
+                        @click="toggleCoverage"
+                        :aria-pressed="showCoverage.toString()"
+                        class="border px-3 py-1.5 text-[10px] uppercase tracking-widest transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring cursor-pointer"
+                        :class="showCoverage ? 'border-foreground bg-foreground text-background' : 'border-border bg-card text-foreground hover:bg-muted'"
+                    >
+                        Radar Range
+                    </button>
+
                     <div
                         v-if="radarFrames.length > 0"
                         class="border border-border bg-card px-3 py-1.5 text-[10px] uppercase tracking-widest tabular-nums flex items-center gap-2"
@@ -49,13 +60,24 @@
                 <div id="weather-map" class="w-full h-full"></div>
 
                 <!-- Rain Intensity Legend -->
-                <div class="absolute top-4 right-4 z-[1000] bg-card border border-border p-3 flex flex-col gap-1.5 w-40 pointer-events-none">
-                    <p class="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Intensity</p>
-                    <div class="h-2 w-full border border-border" style="background: linear-gradient(to right, #0088ff, #ffee00, #ff0000, #8800ff)"></div>
-                    <div class="flex justify-between text-[10px] font-mono text-foreground">
-                        <span>Light</span>
-                        <span>Extreme</span>
+                <div class="absolute top-4 right-4 z-[1000] bg-card border border-border p-3 flex flex-col gap-1.5 w-48 pointer-events-none">
+                    <div class="flex items-center justify-between">
+                        <p class="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">Intensity</p>
+                        <span class="text-[9px] text-muted-foreground uppercase tracking-wider">dBZ</span>
                     </div>
+                    <div
+                        class="h-2 w-full border border-border"
+                        style="background: linear-gradient(to right, #88ddee, #00a3e0, #ffee00, #ff6600, #ff0000, #ff55ff)"
+                    ></div>
+                    <div class="flex justify-between text-[9px] font-mono text-foreground">
+                        <span>Light</span>
+                        <span>Mod</span>
+                        <span>Heavy</span>
+                        <span>Extr</span>
+                    </div>
+                    <p v-if="showCoverage" class="text-[9px] text-muted-foreground border-t border-border pt-1.5 mt-0.5 leading-snug">
+                        Circles = ground radar range
+                    </p>
                 </div>
 
                 <!-- Radar Playback Controls -->
@@ -106,15 +128,17 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import axios from 'axios';
 
-const { theme, timeFormat } = usePreferences();
+const { timeFormat } = usePreferences();
 let map = null;
-let baseLayer = null;
 let radarLayer = null;
+let coverageLayer = null;
+let radarHost = 'https://tilecache.rainviewer.com';
 
 const radarFrames = ref([]);
 const savedLocations = ref([]);
 const currentTimestampIndex = ref(0);
 const isPlaying = ref(false);
+const showCoverage = ref(false);
 let animationInterval = null;
 
 const formattedCurrentTime = computed(() => {
@@ -152,10 +176,25 @@ const focusLocation = (loc) => {
     }
 };
 
+const toggleCoverage = () => {
+    showCoverage.value = !showCoverage.value;
+    if (!map || !coverageLayer) return;
+
+    if (showCoverage.value) {
+        coverageLayer.addTo(map);
+    } else {
+        coverageLayer.removeFrom(map);
+    }
+};
+
+// RainViewer Universal Blue (color=2), smoothed (1), snow colors enabled (1)
+// Source: https://www.rainviewer.com/api/weather-maps-api.html
+const buildRadarTileUrl = (path) => `${radarHost}${path}/256/{z}/{x}/{y}/2/1_1.png`;
+
 watch(currentTimestampIndex, (newIndex) => {
     if (radarFrames.value.length > 0 && radarLayer) {
         const frame = radarFrames.value[newIndex];
-        radarLayer.setUrl(`https://tilecache.rainviewer.com${frame.path}/256/{z}/{x}/{y}/6/1_1.png`);
+        radarLayer.setUrl(buildRadarTileUrl(frame.path));
     }
 });
 
@@ -165,13 +204,6 @@ L.Icon.Default.mergeOptions({
     iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-icon.png',
     shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.7.1/images/marker-shadow.png',
 });
-
-const getBaseMapUrl = () => {
-    const isDark = document.documentElement.classList.contains('dark');
-    return isDark
-        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-        : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-};
 
 const createLocationPopup = (loc) => {
     const container = document.createElement('div');
@@ -190,10 +222,9 @@ const createLocationPopup = (loc) => {
 const initMap = async () => {
     map = L.map('weather-map').setView([13.1575, 123.6978], 5);
 
-    baseLayer = L.tileLayer(getBaseMapUrl(), {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        subdomains: 'abcd',
-        maxZoom: 20,
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
+        maxZoom: 19,
         className: 'brutalist-base-map',
     }).addTo(map);
 
@@ -202,27 +233,32 @@ const initMap = async () => {
         const radarData = response.data;
 
         if (radarData?.radar?.past?.length > 0) {
+            radarHost = radarData.host || 'https://tilecache.rainviewer.com';
             radarFrames.value = radarData.radar.past;
             currentTimestampIndex.value = radarFrames.value.length - 1;
 
             const latestFrame = radarFrames.value[currentTimestampIndex.value];
 
-            L.tileLayer('https://tilecache.rainviewer.com/v2/coverage/0/256/{z}/{x}/{y}/0/0_0.png', {
+            coverageLayer = L.tileLayer(`${radarHost}/v2/coverage/0/256/{z}/{x}/{y}/0/0_0.png`, {
                 tileSize: 256,
-                opacity: 0.15,
+                opacity: 0.12,
                 transparent: true,
                 zIndex: 9,
                 maxNativeZoom: 7,
-            }).addTo(map);
+            });
 
-            radarLayer = L.tileLayer(`https://tilecache.rainviewer.com${latestFrame.path}/256/{z}/{x}/{y}/6/1_1.png`, {
+            if (showCoverage.value) {
+                coverageLayer.addTo(map);
+            }
+
+            radarLayer = L.tileLayer(buildRadarTileUrl(latestFrame.path), {
                 tileSize: 256,
-                opacity: 0.9,
+                opacity: 0.8,
                 transparent: true,
                 attribution: '<a href="https://rainviewer.com" target="_blank" rel="noopener noreferrer">rainviewer.com</a>',
                 zIndex: 10,
                 maxNativeZoom: 7,
-                className: 'saturated-radar-layer',
+                className: 'radar-overlay-layer',
             }).addTo(map);
         }
     } catch (e) {
@@ -264,13 +300,6 @@ onUnmounted(() => {
     }
 });
 
-watch(theme, () => {
-    if (map && baseLayer) {
-        setTimeout(() => {
-            baseLayer.setUrl(getBaseMapUrl());
-        }, 50);
-    }
-});
 </script>
 
 <style>
@@ -278,8 +307,12 @@ watch(theme, () => {
     filter: grayscale(100%) contrast(1.1);
 }
 
-.saturated-radar-layer {
-    filter: saturate(250%) contrast(120%) drop-shadow(0 0 6px rgba(0, 150, 255, 0.6));
+.dark .brutalist-base-map {
+    filter: grayscale(100%) invert(100%) contrast(1.1) brightness(0.92);
+}
+
+.radar-overlay-layer {
+    filter: contrast(1.05);
 }
 
 .leaflet-popup-content-wrapper,
